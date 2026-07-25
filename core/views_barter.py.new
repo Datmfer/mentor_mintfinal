@@ -1,0 +1,344 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db.models import Q, Count, Avg
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.http import JsonResponse, Http404, HttpResponseForbidden
+from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.csrf import csrf_exempt
+from django.utils import timezone
+
+from .models import BarterOffer, BarterMessage, BarterRating, SkillCategory, Notification, UserProfile
+from .forms_barter import BarterOfferForm, BarterMessageForm, BarterRatingForm, BarterSearchForm
+from .decorators import role_required
+
+@login_required
+def barter_list(request):
+    """List all barter offers with search and filtering"""
+    offers = BarterOffer.objects.select_related('student').order_by('-created_at')
+    search_form = BarterSearchForm(request.GET or None)
+    
+    if search_form.is_valid():
+        offers = search_form.filter_queryset(offers)
+    
+    paginator = Paginator(offers, 10)
+    page = request.GET.get('page', 1)
+    
+    try:
+        offers_page = paginator.page(page)
+    except (PageNotAnInteger, EmptyPage):
+        offers_page = paginator.page(1)
+    
+    return render(request, 'barter/barter_list.html', {
+        'offers': offers_page,
+        'search_form': search_form,
+        'categories': SkillCategory.objects.all(),
+    })
+
+@login_required
+@role_required(allowed_roles=['student'])
+def barter_create(request):
+    """Create a new barter offer"""
+    if request.method == 'POST':
+        form = BarterOfferForm(request.POST, request.FILES)
+        if form.is_valid():
+            barter = form.save(commit=False)
+            barter.student = request.user
+            barter.save()
+            form.save_m2m()
+            messages.success(request, 'Barter offer created!')
+            return redirect('barter_detail', pk=barter.pk)
+    else:
+        form = BarterOfferForm()
+    
+    return render(request, 'barter/barter_form.html', {'form': form})
+
+@login_required
+def barter_detail(request, pk):
+    """View a single barter offer"""
+    offer = get_object_or_404(BarterOffer, pk=pk)
+    messages = BarterMessage.objects.filter(barter_offer=offer).order_by('created_at')
+    
+    if request.method == 'POST':
+        form = BarterMessageForm(request.POST)
+        if form.is_valid():
+            message = form.save(commit=False)
+            message.barter_offer = offer
+            message.sender = request.user
+            message.recipient = offer.student if request.user != offer.student else message.recipient
+            message.save()
+            messages.success(request, 'Message sent!')
+            return redirect('barter_detail', pk=pk)
+    else:
+        form = BarterMessageForm()
+    
+    return render(request, 'barter/barter_detail.html', {
+        'offer': offer,
+        'messages': messages,
+        'form': form,
+    })
+
+@login_required
+def barter_send_message(request, pk):
+    """Handle sending a message for a barter offer"""
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=400)
+    
+    barter_offer = get_object_or_404(BarterOffer, pk=pk)
+    
+    # Ensure user is either the offer creator or an interested user
+    if request.user != barter_offer.student and (
+        not hasattr(request.user, 'interested_barter_offers') or 
+        barter_offer not in request.user.interested_barter_offers.all()
+    ):
+        return JsonResponse(
+            {'status': 'error', 'message': 'You are not authorized to message about this offer'},
+            status=403
+        )
+    
+    form = BarterMessageForm(request.POST)
+    if form.is_valid():
+        message = form.save(commit=False)
+        message.barter_offer = barter_offer
+        message.sender = request.user
+        
+        # Set recipient - if sender is the offer creator, send to first interested user
+        if request.user == barter_offer.student:
+            interested_users = barter_offer.interested_users.exclude(id=request.user.id)
+            if not interested_users.exists():
+                return JsonResponse(
+                    {'status': 'error', 'message': 'No interested users to message'},
+                    status=400
+                )
+            message.recipient = interested_users.first()
+        else:
+            message.recipient = barter_offer.student
+        
+        message.save()
+        
+        # Create notification for recipient
+        Notification.objects.create(
+            recipient=message.recipient,
+            sender=request.user,
+            notification_type='barter_message',
+            title=f'New message about your barter: {barter_offer.title}',
+            message=f'{request.user.get_full_name() or request.user.username} sent you a message',
+            related_object_id=barter_offer.id,
+            content_type='barter_offer'
+        )
+        
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Message sent successfully',
+                'message_id': message.id,
+                'created_at': message.created_at.strftime('%b %d, %Y, %I:%M %p'),
+                'sender_name': message.sender.get_full_name() or message.sender.username,
+                'is_counter_offer': message.is_counter_offer
+            })
+        
+        messages.success(request, 'Message sent successfully')
+        return redirect('barter_detail', pk=pk)
+    
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Invalid form data',
+            'errors': form.errors
+        }, status=400)
+    
+    messages.error(request, 'There was an error sending your message')
+    return redirect('barter_detail', pk=pk)
+
+@login_required
+def barter_update_status(request, pk, status):
+    """
+    Update the status of a barter offer.
+    Allowed statuses: 'open', 'pending', 'in_progress', 'completed', 'closed'
+    """
+    if request.method != 'POST':
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=400)
+        messages.error(request, 'Invalid request method')
+        return redirect('barter_detail', pk=pk)
+    
+    barter_offer = get_object_or_404(BarterOffer, pk=pk)
+    
+    # Only the offer creator can update the status
+    if request.user != barter_offer.student:
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse(
+                {'status': 'error', 'message': 'You are not authorized to update this offer'},
+                status=403
+            )
+        messages.error(request, 'You are not authorized to update this offer')
+        return redirect('barter_detail', pk=pk)
+    
+    # Validate status
+    valid_statuses = dict(BarterOffer.STATUS_CHOICES).keys()
+    if status not in valid_statuses:
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse(
+                {'status': 'error', 'message': 'Invalid status'},
+                status=400
+            )
+        messages.error(request, 'Invalid status')
+        return redirect('barter_detail', pk=pk)
+    
+    # Update status
+    barter_offer.status = status
+    barter_offer.save()
+    
+    # Create notifications for users who messaged about this offer if status is terminal
+    if status in ['completed', 'closed']:
+        # Get all unique users who sent or received messages about this offer (excluding the offer creator)
+        from django.db.models import Q
+        interested_users = UserProfile.objects.filter(
+            Q(barter_messages_sent__barter_offer=barter_offer) |
+            Q(barter_messages_received__barter_offer=barter_offer)
+        ).exclude(id=barter_offer.student.id).distinct()
+        
+        for user in interested_users:
+            Notification.objects.create(
+                recipient=user,
+                sender=request.user,
+                notification_type='barter_status_update',
+                title=f'Barter status updated: {barter_offer.title}',
+                message=f'The status of a barter offer you were interested in has been updated to {status}.',
+                related_object_id=barter_offer.id,
+                content_type='barter_offer'
+            )
+    
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({
+            'status': 'success',
+            'message': 'Status updated successfully',
+            'new_status': status,
+            'new_status_display': barter_offer.get_status_display()
+        })
+    
+    messages.success(request, f'Status updated to {status}')
+    return redirect('barter_detail', pk=pk)
+
+@login_required
+def barter_rate(request, pk):
+    """
+    Handle rating a completed barter offer.
+    Only the other party in the barter can rate.
+    """
+    barter_offer = get_object_or_404(BarterOffer, pk=pk)
+    
+    # Only allow rating completed barters
+    if barter_offer.status != 'completed':
+        messages.error(request, 'You can only rate completed barters')
+        return redirect('barter_detail', pk=pk)
+    
+    # Only the other party can rate
+    if request.user == barter_offer.student:
+        # If current user is the offer creator, they can rate the other party
+        other_party = barter_offer.get_other_party()
+        if not other_party:
+            messages.error(request, 'No other party found to rate')
+            return redirect('barter_detail', pk=pk)
+    else:
+        # If current user is not the offer creator, they can rate the offer creator
+        other_party = barter_offer.student
+    
+    # Check if user has already rated
+    if BarterRating.objects.filter(barter_offer=barter_offer, rater=request.user).exists():
+        messages.error(request, 'You have already rated this barter')
+        return redirect('barter_detail', pk=pk)
+    
+    if request.method == 'POST':
+        form = BarterRatingForm(request.POST)
+        if form.is_valid():
+            rating = form.save(commit=False)
+            rating.barter_offer = barter_offer
+            rating.rater = request.user
+            rating.rated_user = other_party
+            rating.save()
+            
+            # Update user's average rating
+            ratings = BarterRating.objects.filter(rated_user=other_party)
+            other_party.average_rating = ratings.aggregate(Avg('rating'))['rating__avg']
+            other_party.save()
+            
+            messages.success(request, 'Thank you for your rating!')
+    else:
+        messages.error(request, 'Invalid rating. Please try again.')
+    
+    return redirect('barter_detail', pk=pk)
+
+@login_required
+def barter_messages(request, pk):
+    """
+    Display the message thread for a specific barter offer.
+    Only the barter participants can view the messages.
+    """
+    barter_offer = get_object_or_404(BarterOffer, pk=pk)
+    
+    # Ensure the user is either the offer creator or an interested user
+    if request.user != barter_offer.student and request.user not in barter_offer.interested_users.all():
+        messages.error(request, 'You are not authorized to view these messages.')
+        return redirect('barter_detail', pk=pk)
+    
+    # Get all messages for this barter offer
+    messages_list = BarterMessage.objects.filter(barter_offer=barter_offer).order_by('created_at')
+    
+    # Mark messages as read
+    if request.user == barter_offer.student:
+        # Mark all messages from interested users as read
+        BarterMessage.objects.filter(
+            barter_offer=barter_offer,
+            recipient=request.user,
+            is_read=False
+        ).update(is_read=True)
+    else:
+        # Mark messages from the offer creator as read
+        BarterMessage.objects.filter(
+            barter_offer=barter_offer,
+            recipient=request.user,
+            is_read=False
+        ).update(is_read=True)
+    
+    return render(request, 'barter/barter_messages.html', {
+        'barter_offer': barter_offer,
+        'messages': messages_list,
+        'message_form': BarterMessageForm(),
+    })
+
+@login_required
+def barter_matches(request):
+    """
+    Display potential matches for the user's barter offers.
+    Matches are based on skills and interests.
+    """
+    # Get user's active barter offers
+    user_offers = BarterOffer.objects.filter(
+        student=request.user,
+        status__in=['open', 'pending']
+    )
+    
+    # Get all other open barter offers that could be potential matches
+    potential_matches = BarterOffer.objects.exclude(
+        student=request.user
+    ).filter(
+        status__in=['open', 'pending']
+    )
+    
+    # Simple matching based on skills (this can be enhanced)
+    matches = []
+    for offer in user_offers:
+        for match in potential_matches:
+            # Check if there's any skill overlap
+            if offer.skills_offered.filter(id__in=match.skills_wanted.all()).exists() or \
+               offer.skills_wanted.filter(id__in=match.skills_offered.all()).exists():
+                matches.append({
+                    'your_offer': offer,
+                    'matching_offer': match,
+                    'match_score': 50  # Simple score, can be enhanced
+                })
+    
+    return render(request, 'barter/barter_matches.html', {
+        'matches': matches,
+    })

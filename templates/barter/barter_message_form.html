@@ -1,0 +1,79 @@
+{% extends 'barter/base_barter.html' %}
+
+{% block page_title %}Send Message{% endblock %}
+
+{% block page_subtitle %}Send a message about this barter offer{% endblock %}
+
+{% block barter_content %}
+<div class="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-6">
+    <div class="mb-6">
+        <h3 class="text-lg font-medium text-gray-900">Barter Offer</h3>
+        <div class="mt-2 flex items-center">
+            <div class="flex-shrink-0">
+                {% if offer.student.profile_picture %}
+                <img class="h-10 w-10 rounded-full" src="{{ offer.student.profile_picture.url }}" 
+                     alt="{{ offer.student.username }}">
+                {% else %}
+                <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                    <span class="text-indigo-600 font-medium">{{ offer.student.first_name|first|upper }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="ml-4">
+                <p class="text-sm font-medium text-gray-900">
+                    {{ offer.offered_skill }} for {{ offer.requested_skill }}
+                </p>
+                <p class="text-sm text-gray-500">
+                    Offered by {{ offer.student.get_full_name|default:offer.student.username }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+        <div class="bg-red-50 border-l-4 border-red-400 p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-red-700">
+                        {{ form.non_field_errors.0 }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div>
+            <label for="message" class="block text-sm font-medium text-gray-700">
+                Your Message
+            </label>
+            <div class="mt-1">
+                <textarea id="message" name="message" rows="4" 
+                    class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border border-gray-300 rounded-md"
+                    required>{{ form.message.value|default:'' }}</textarea>
+            </div>
+            {% if form.message.errors %}
+            <p class="mt-2 text-sm text-red-600">{{ form.message.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <div class="flex items-center justify-end space-x-3">
+            <a href="{% url 'barter:detail' pk=offer.id %}" 
+               class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Send Message
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

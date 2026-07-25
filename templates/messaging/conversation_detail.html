@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-sky-50 via-white to-green-50">
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-200px)]">
+            <!-- Conversations Sidebar (Mobile: Hidden, Desktop: Show) -->
+            <div class="hidden lg:block lg:col-span-4 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+                <div class="p-4 border-b border-neutral-200">
+                    <a href="{% url 'inbox' %}" class="inline-flex items-center text-primary-600 hover:text-primary-700 transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Back to Messages
+                    </a>
+                </div>
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold text-neutral-800 mb-4">Recent Conversations</h3>
+                    <!-- Add recent conversations list here if needed -->
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="lg:col-span-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 flex flex-col overflow-hidden">
+                <!-- Chat Header -->
+                <div class="bg-gradient-to-r from-primary-500 to-secondary-500 p-4 text-white">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <!-- Mobile Back Button -->
+                            <a href="{% url 'inbox' %}" class="lg:hidden mr-3 text-white hover:text-primary-100 transition-colors">
+                                <i class="fas fa-arrow-left text-xl"></i>
+                            </a>
+                            
+                            <!-- User Avatar -->
+                            {% if other_participant.profile_picture %}
+                                <img src="{{ other_participant.profile_picture.url }}" 
+                                     alt="{{ other_participant.username }}" 
+                                     class="w-10 h-10 rounded-full object-cover mr-3">
+                            {% else %}
+                                <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                    {{ other_participant.username|first|upper }}
+                                </div>
+                            {% endif %}
+                            
+                            <div>
+                                <h2 class="text-lg font-semibold">
+                                    {{ other_participant.get_full_name|default:other_participant.username }}
+                                </h2>
+                                <p class="text-primary-100 text-sm">
+                                    @{{ other_participant.username }} • {{ other_participant.get_role_display }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Chat Actions -->
+                        <div class="flex items-center space-x-2">
+                            <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                                <i class="fas fa-video"></i>
+                            </button>
+                            <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages Area -->
+                <div class="flex-1 overflow-y-auto p-4 space-y-4" id="messagesContainer">
+                    {% if conversation.request_status == 'pending' and conversation.requester != request.user %}
+                        <!-- Pending Request Notice -->
+                        <div class="text-center py-8">
+                            <div class="bg-accent-50 border border-accent-200 rounded-xl p-6 max-w-md mx-auto">
+                                <div class="w-12 h-12 bg-accent-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-clock text-accent-600"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-neutral-800 mb-2">Message Request</h3>
+                                <p class="text-neutral-600 mb-4">
+                                    {{ conversation.requester.get_full_name|default:conversation.requester.username }} wants to send you a message.
+                                </p>
+                                <div class="flex space-x-3 justify-center">
+                                    <form method="post" action="{% url 'accept_conversation' conversation.id %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" 
+                                                class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                                            Accept
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'decline_conversation' conversation.id %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" 
+                                                class="px-4 py-2 bg-neutral-200 text-neutral-700 rounded-lg hover:bg-neutral-300 transition-colors">
+                                            Decline
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% for message in messages %}
+                        <div class="flex {% if message.sender == request.user %}justify-end{% else %}justify-start{% endif %}">
+                            <div class="max-w-xs lg:max-w-md">
+                                {% if message.sender != request.user %}
+                                    <!-- Received Message -->
+                                    <div class="flex items-end space-x-2">
+                                        {% if message.sender.profile_picture %}
+                                            <img src="{{ message.sender.profile_picture.url }}" 
+                                                 alt="{{ message.sender.username }}" 
+                                                 class="w-6 h-6 rounded-full object-cover">
+                                        {% else %}
+                                            <div class="w-6 h-6 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                                {{ message.sender.username|first|upper }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="bg-neutral-100 rounded-2xl rounded-bl-md px-4 py-2">
+                                            <p class="text-neutral-800">{{ message.body }}</p>
+                                            <p class="text-xs text-neutral-500 mt-1">
+                                                {{ message.sent_at|date:"H:i" }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <!-- Sent Message -->
+                                    <div class="bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-2xl rounded-br-md px-4 py-2">
+                                        <p>{{ message.body }}</p>
+                                        <div class="flex items-center justify-end mt-1 space-x-1">
+                                            <p class="text-xs text-primary-100">
+                                                {{ message.sent_at|date:"H:i" }}
+                                            </p>
+                                            {% if message.is_read %}
+                                                <i class="fas fa-check-double text-xs text-primary-200"></i>
+                                            {% else %}
+                                                <i class="fas fa-check text-xs text-primary-200"></i>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        {% if conversation.request_status == 'accepted' %}
+                            <div class="text-center py-8">
+                                <div class="w-16 h-16 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-comments text-neutral-400 text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-neutral-600 mb-2">Start the conversation</h3>
+                                <p class="text-neutral-500">Send a message to get started!</p>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- Message Input -->
+                {% if conversation.request_status == 'accepted' or conversation.requester == request.user %}
+                <div class="border-t border-neutral-200 p-4">
+                    <form method="post" class="flex items-end space-x-3">
+                        {% csrf_token %}
+                        <div class="flex-1">
+                            <textarea 
+                                name="message" 
+                                rows="1" 
+                                class="w-full px-4 py-3 border border-neutral-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 resize-none bg-white/50 backdrop-blur-sm"
+                                placeholder="Type a message..."
+                                id="messageInput"
+                                maxlength="1000"
+                            ></textarea>
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="p-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-full hover:from-primary-600 hover:to-primary-700 transition-all duration-300 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                            id="sendButton"
+                            disabled
+                        >
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                    
+                    <!-- Typing Indicator -->
+                    <div class="flex items-center mt-2 text-xs text-neutral-500" id="typingIndicator" style="display: none;">
+                        <div class="flex space-x-1 mr-2">
+                            <div class="w-1 h-1 bg-neutral-400 rounded-full animate-bounce"></div>
+                            <div class="w-1 h-1 bg-neutral-400 rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+                            <div class="w-1 h-1 bg-neutral-400 rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+                        </div>
+                        <span>{{ other_participant.username }} is typing...</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const messageInput = document.getElementById('messageInput');
+    const sendButton = document.getElementById('sendButton');
+    const messagesContainer = document.getElementById('messagesContainer');
+    
+    // Auto-resize textarea
+    messageInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        
+        // Enable/disable send button
+        sendButton.disabled = !this.value.trim();
+    });
+    
+    // Send message on Enter (but not Shift+Enter)
+    messageInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (this.value.trim()) {
+                this.closest('form').submit();
+            }
+        }
+    });
+    
+    // Scroll to bottom of messages
+    function scrollToBottom() {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    // Initial scroll to bottom
+    scrollToBottom();
+    
+    // Focus on message input
+    messageInput.focus();
+    
+    // Auto-refresh messages every 10 seconds
+    setInterval(() => {
+        // Only refresh if we're still on the conversation page
+        if (window.location.pathname.includes('conversation')) {
+            fetch(window.location.href)
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const newDoc = parser.parseFromString(html, 'text/html');
+                    const newMessages = newDoc.getElementById('messagesContainer');
+                    if (newMessages && newMessages.innerHTML !== messagesContainer.innerHTML) {
+                        messagesContainer.innerHTML = newMessages.innerHTML;
+                        scrollToBottom();
+                    }
+                })
+                .catch(error => console.log('Auto-refresh failed:', error));
+        }
+    }, 10000);
+});
+</script>
+{% endblock %}

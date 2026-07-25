@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-3xl">
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+        <div class="p-6">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">Confirm Barter Request</h1>
+                <p class="text-gray-600">You're about to express interest in this barter offer:</p>
+            </div>
+            
+            <!-- Barter Offer Summary -->
+            <div class="bg-gray-50 p-6 rounded-lg mb-8">
+                <div class="flex items-center mb-6">
+                    <div class="flex-shrink-0">
+                        {% if barter_offer.student.profile_picture %}
+                        <img class="h-16 w-16 rounded-full object-cover" 
+                             src="{{ barter_offer.student.profile_picture.url }}" 
+                             alt="{{ barter_offer.student.username }}">
+                        {% else %}
+                        <div class="h-16 w-16 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center">
+                            <span class="text-indigo-600 text-2xl font-medium">
+                                {{ barter_offer.student.first_name|first|upper }}
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-bold text-gray-900">
+                            {{ barter_offer.student.get_full_name|default:barter_offer.student.username }}
+                        </h3>
+                        <p class="text-sm text-gray-500">@{{ barter_offer.student.username }}</p>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-4 rounded-lg border border-gray-200">
+                        <h4 class="text-sm font-medium text-indigo-800 mb-2">
+                            <i class="fas fa-hand-holding-heart mr-2"></i>Offering
+                        </h4>
+                        <p class="text-gray-800 font-medium">{{ barter_offer.offered_skill }}</p>
+                    </div>
+                    
+                    <div class="bg-white p-4 rounded-lg border border-gray-200">
+                        <h4 class="text-sm font-medium text-purple-800 mb-2">
+                            <i class="fas fa-search mr-2"></i>Looking For
+                        </h4>
+                        <p class="text-gray-800 font-medium">{{ barter_offer.requested_skill }}</p>
+                    </div>
+                </div>
+                
+                {% if barter_offer.description %}
+                <div class="mt-6 p-4 bg-white border border-gray-200 rounded-lg">
+                    <h4 class="text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-align-left mr-2"></i>Additional Details
+                    </h4>
+                    <p class="text-gray-600">{{ barter_offer.description }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Confirmation Form -->
+            <div class="bg-gray-50 p-6 rounded-lg">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Your Message</h3>
+                <p class="text-sm text-gray-600 mb-4">
+                    When you click "Send Request", we'll send a message to {{ barter_offer.student.username }} 
+                    expressing your interest in this barter. You can discuss the details through the messaging system.
+                </p>
+                
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <a href="{% url 'barter:list' %}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Cancel
+                        </a>
+                        <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            <i class="fas fa-paper-plane mr-2"></i> Send Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,430 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inbox - MentorMint{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-100 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 mb-8 border border-white/20">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mr-6">
+                        <i class="fas fa-inbox text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-700 bg-clip-text text-transparent">Messages</h1>
+                        <p class="text-gray-600 text-lg mt-2">Stay connected with your mentors and students</p>
+                    </div>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="markAllAsRead()" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        <i class="fas fa-check-double mr-2"></i>Mark All Read
+                    </button>
+                    <a href="{% url 'start_conversation' %}" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        <i class="fas fa-plus mr-2"></i>New Conversation
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-lg">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-envelope text-white"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900">{{ total_conversations }}</p>
+                        <p class="text-gray-600 text-sm">Total Conversations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-lg">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-envelope-open text-white"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900">{{ read_count|default:0 }}</p>
+                        <p class="text-gray-600 text-sm">Read Conversations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-lg">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-envelope text-white"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900">{{ unread_count|default:0 }}</p>
+                        <p class="text-gray-600 text-sm">Unread Messages</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-lg">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-users text-white"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900">{{ pending_count|default:0 }}</p>
+                        <p class="text-gray-600 text-sm">Pending Requests</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages List -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl border border-white/20 overflow-hidden">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-gray-900">Your Conversations</h2>
+                    <div class="flex space-x-2">
+                        <button onclick="filterConversations('all')" class="filter-btn active px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">All</button>
+                        <button onclick="filterConversations('unread')" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Unread</button>
+                        <button onclick="filterConversations('pending')" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Requests</button>
+                    </div>
+                </div>
+            </div>
+
+            {% if conversations or pending_requests %}
+                <div class="divide-y divide-gray-100">
+                    <!-- Pending Requests -->
+                    {% for request in pending_requests %}
+                    {% with latest_msg=request.get_latest_message %}
+                    <div class="conversation-item pending-request p-6 bg-yellow-50/50 hover:bg-yellow-50/80 transition-all duration-200 cursor-pointer" 
+                         data-status="pending"
+                         onclick="openConversation({{ request.id|escapejs }});">
+                        <div class="flex items-start space-x-4">
+                            <!-- Avatar -->
+                            <div class="flex-shrink-0">
+                                {% if request.requester.profile_picture %}
+                                    <img src="{{ request.requester.profile_picture.url }}" alt="{{ request.requester.get_full_name }}" 
+                                         class="w-12 h-12 rounded-full object-cover">
+                                {% else %}
+                                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-yellow-500 to-orange-600 flex items-center justify-center">
+                                        <span class="text-white font-bold text-lg">
+                                            {{ request.requester.first_name|first|upper }}{{ request.requester.last_name|first|upper }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Request Content -->
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center space-x-2">
+                                        <h3 class="text-lg font-semibold text-gray-900">{{ request.requester.get_full_name|default:request.requester.username }}</h3>
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                            Message Request
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center space-x-2 text-sm text-gray-500">
+                                        <span>{{ latest_msg.sent_at|timesince }} ago</span>
+                                        <i class="fas fa-chevron-right text-gray-400"></i>
+                                    </div>
+                                </div>
+                                
+                                <p class="text-gray-600 text-sm line-clamp-2">{{ latest_msg.body|truncatechars:120 }}</p>
+                                
+                                <!-- Action Buttons -->
+                                <div class="flex items-center space-x-4 mt-4">
+                                    <button onclick="event.stopPropagation(); acceptRequest({{ request.id|escapejs }});" 
+                                            class="inline-flex items-center text-green-600 hover:text-green-800 text-sm font-medium transition-colors">
+                                        <i class="fas fa-check mr-1"></i>Accept
+                                    </button>
+                                    <button onclick="event.stopPropagation(); declineRequest({{ request.id|escapejs }});" 
+                                            class="inline-flex items-center text-red-600 hover:text-red-800 text-sm font-medium transition-colors">
+                                        <i class="fas fa-times mr-1"></i>Decline
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
+                    
+                    <!-- Active Conversations -->
+                    {% for conversation in conversations %}
+                    {% with latest_msg=conversation.get_latest_message %}
+                    <div class="conversation-item p-6 hover:bg-blue-50/50 transition-all duration-200 cursor-pointer {% if latest_msg and not latest_msg.is_read and latest_msg.sender != request.user %}bg-blue-50/30{% endif %}" 
+                         data-read="{% if latest_msg and not latest_msg.is_read and latest_msg.sender != request.user %}false{% else %}true{% endif %}"
+                         data-status="accepted"
+                         onclick="openConversation({{ conversation.id|escapejs }});">
+                        <div class="flex items-start space-x-4">
+                            <!-- Avatar -->
+                            <div class="flex-shrink-0">
+                                {% for participant in conversation.participants.all %}
+                                    {% if participant != request.user %}
+                                        {% if participant.profile_picture %}
+                                            <img src="{{ participant.profile_picture.url }}" alt="{{ participant.get_full_name }}" 
+                                                 class="w-12 h-12 rounded-full object-cover">
+                                        {% else %}
+                                            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
+                                                <span class="text-white font-bold text-lg">
+                                                    {{ participant.first_name|first|upper }}{{ participant.last_name|first|upper }}
+                                                </span>
+                                            </div>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+
+                            <!-- Conversation Content -->
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center space-x-2">
+                                        {% for participant in conversation.participants.all %}
+                                            {% if participant != request.user %}
+                                                <h3 class="text-lg font-semibold text-gray-900">{{ participant.get_full_name|default:participant.username }}</h3>
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% if latest_msg and not latest_msg.is_read and latest_msg.sender != request.user %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                New
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex items-center space-x-2 text-sm text-gray-500">
+                                        {% if latest_msg %}
+                                            <span>{{ latest_msg.sent_at|timesince }} ago</span>
+                                        {% endif %}
+                                        {% if latest_msg and not latest_msg.is_read and latest_msg.sender != request.user %}
+                                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Message Preview -->
+                                {% if latest_msg %}
+                                    <div class="flex items-center space-x-2">
+                                        <p class="text-gray-600 truncate flex-1">
+                                            {% if latest_msg.sender == request.user %}
+                                                <span class="text-gray-500">You:</span>
+                                            {% else %}
+                                                {% for participant in conversation.participants.all %}
+                                                    {% if participant != request.user %}
+                                                        <span class="text-gray-500">{{ participant.first_name }}:</span>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% endif %}
+                                            {{ latest_msg.content|truncatechars:50 }}
+                                        </p>
+                                    </div>
+                                {% else %}
+                                    <p class="text-gray-500 italic">No messages yet</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-16">
+                    <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-inbox text-gray-400 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">No messages yet</h3>
+                    <p class="text-gray-600 mb-6">Start a conversation with mentors or students</p>
+                    <a href="{% url 'start_conversation' %}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        <i class="fas fa-plus mr-2"></i>Start Your First Conversation
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Reply Modal -->
+<div id="replyModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Reply to Message</h2>
+                <button onclick="closeReplyModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="text-center py-8">
+                <p class="text-gray-600 mb-4">To reply to a conversation, please open the conversation first.</p>
+                <button onclick="closeReplyModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 px-6 rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-btn {
+        background: transparent;
+        color: #6b7280;
+        border: 1px solid #e5e7eb;
+    }
+    
+    .filter-btn.active {
+        background: linear-gradient(to right, #3b82f6, #6366f1);
+        color: white;
+        border-color: transparent;
+    }
+    
+    .filter-btn:hover:not(.active) {
+        background: #f3f4f6;
+        color: #374151;
+    }
+    
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    /* Glassmorphism effect */
+    .backdrop-blur-sm {
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+    
+    /* Custom gradient text */
+    .bg-clip-text {
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+    
+    /* Smooth animations */
+    @keyframes slideInUp {
+        from { 
+            opacity: 0; 
+            transform: translateY(30px); 
+        }
+        to { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+    }
+    
+    .conversation-item {
+        animation: slideInUp 0.3s ease-out forwards;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openConversation(conversationId) {
+    window.location.href = '/conversation/' + conversationId + '/';
+}
+
+function acceptRequest(conversationId) {
+    fetch('/conversation/accept/' + conversationId + '/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error accepting request');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error accepting request');
+    });
+}
+
+function declineRequest(conversationId) {
+    if (confirm('Are you sure you want to decline this message request?')) {
+        fetch('/conversation/decline/' + conversationId + '/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error declining request:', error);
+        });
+    }
+}
+
+function closeReplyModal() {
+    document.getElementById('replyModal').classList.add('hidden');
+}
+
+function markAllAsRead() {
+    fetch('{% url "mark_all_messages_read" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error marking all as read:', error);
+    });
+}
+
+function filterConversations(type) {
+    const buttons = document.querySelectorAll('.filter-btn');
+    const conversations = document.querySelectorAll('.conversation-item');
+    
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    conversations.forEach(conv => {
+        const isRead = conv.dataset.read === 'true';
+        const status = conv.dataset.status;
+        
+        if (type === 'all') {
+            conv.style.display = 'block';
+        } else if (type === 'unread' && !isRead && status === 'accepted') {
+            conv.style.display = 'block';
+        } else if (type === 'pending' && status === 'pending') {
+            conv.style.display = 'block';
+        } else {
+            conv.style.display = 'none';
+        }
+    });
+}
+
+// Close modal when clicking outside
+document.getElementById('replyModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeReplyModal();
+    }
+});
+
+// Auto-refresh conversations every 30 seconds
+setInterval(function() {
+    // Only refresh if user is still on the page and not interacting
+    if (document.visibilityState === 'visible' && !document.querySelector('.modal:not(.hidden)')) {
+        location.reload();
+    }
+}, 30000);
+</script>
+{% endblock %}

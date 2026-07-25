@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Career Assessment - MentorMint{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-beige-50 py-8">
+    <div class="max-w-3xl mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-beige-800 mb-4">
+                <i class="fas fa-clipboard-list text-beige-600 mr-3"></i>
+                Career Assessment
+            </h1>
+            <p class="text-lg text-beige-600">
+                Complete this assessment to get personalized career recommendations tailored to your skills and interests.
+            </p>
+        </div>
+
+        <!-- Assessment Form -->
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <form method="post" class="space-y-8">
+                {% csrf_token %}
+                
+                <!-- Technical Skills -->
+                <div>
+                    <h3 class="text-xl font-semibold text-beige-800 mb-4">Technical Skills</h3>
+                    <label class="block text-sm font-medium text-beige-700 mb-2">
+                        What technical skills do you have or want to develop?
+                    </label>
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="technical_skills" value="programming" class="mr-2">
+                            <span>Programming/Coding</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="technical_skills" value="web_development" class="mr-2">
+                            <span>Web Development</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="technical_skills" value="database" class="mr-2">
+                            <span>Database Management</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="technical_skills" value="design" class="mr-2">
+                            <span>Graphic Design</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="technical_skills" value="marketing" class="mr-2">
+                            <span>Digital Marketing</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="technical_skills" value="accounting" class="mr-2">
+                            <span>Accounting/Finance</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Soft Skills -->
+                <div>
+                    <h3 class="text-xl font-semibold text-beige-800 mb-4">Soft Skills</h3>
+                    <label class="block text-sm font-medium text-beige-700 mb-2">
+                        What are your strongest soft skills?
+                    </label>
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="soft_skills" value="leadership" class="mr-2">
+                            <span>Leadership</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="soft_skills" value="communication" class="mr-2">
+                            <span>Communication</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="soft_skills" value="problem_solving" class="mr-2">
+                            <span>Problem Solving</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="soft_skills" value="creativity" class="mr-2">
+                            <span>Creativity</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="soft_skills" value="teamwork" class="mr-2">
+                            <span>Teamwork</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="soft_skills" value="analytical" class="mr-2">
+                            <span>Analytical Thinking</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Interests -->
+                <div>
+                    <h3 class="text-xl font-semibold text-beige-800 mb-4">Interests</h3>
+                    <label class="block text-sm font-medium text-beige-700 mb-2">
+                        What fields interest you the most?
+                    </label>
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <label class="flex items-center">
+                            <input type="radio" name="interests" value="technology" class="mr-2">
+                            <span>Technology & IT</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="interests" value="business" class="mr-2">
+                            <span>Business & Management</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="interests" value="hospitality" class="mr-2">
+                            <span>Hospitality & Tourism</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="interests" value="creative" class="mr-2">
+                            <span>Creative & Design</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="interests" value="education" class="mr-2">
+                            <span>Education & Training</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="interests" value="healthcare" class="mr-2">
+                            <span>Healthcare & Sciences</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Work Style -->
+                <div>
+                    <h3 class="text-xl font-semibold text-beige-800 mb-4">Work Style</h3>
+                    <label class="block text-sm font-medium text-beige-700 mb-2">
+                        How do you prefer to work?
+                    </label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="radio" name="work_style" value="independent" class="mr-2">
+                            <span>Independently - I like to work on my own</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="work_style" value="team" class="mr-2">
+                            <span>In a team - I enjoy collaborating with others</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="work_style" value="mixed" class="mr-2">
+                            <span>Mixed - I like both independent and team work</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Goals -->
+                <div>
+                    <h3 class="text-xl font-semibold text-beige-800 mb-4">Career Goals</h3>
+                    <label class="block text-sm font-medium text-beige-700 mb-2">
+                        What are your main career goals?
+                    </label>
+                    <textarea name="goals" rows="4" 
+                              placeholder="Describe your career aspirations, what you want to achieve..."
+                              class="w-full px-4 py-3 border border-beige-300 rounded-lg focus:ring-2 focus:ring-beige-500 focus:border-transparent"></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center">
+                    <button type="submit" 
+                            class="bg-beige-700 hover:bg-beige-800 text-white font-medium py-3 px-8 rounded-lg transition-colors">
+                        <i class="fas fa-chart-line mr-2"></i>
+                        Get My Career Report
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Back to Career Guidance -->
+        <div class="text-center mt-8">
+            <a href="{% url 'career_guidance' %}" 
+               class="text-beige-700 hover:text-beige-800 font-medium">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Career Guidance
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

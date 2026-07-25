@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-white to-primary-50 p-6 rounded-2xl shadow-lg mb-8 border border-primary-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2">
+                        Model Management
+                    </h1>
+                    <p class="text-neutral-600">Manage all database models and records</p>
+                </div>
+                <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 rounded-lg text-neutral-700 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Models Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Users Model -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300">
+                <div class="bg-gradient-to-r from-primary-500 to-primary-600 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Users</h3>
+                            <p class="text-primary-100">{{ total_users|default:0 }} records</p>
+                        </div>
+                        <i class="fas fa-users text-white text-2xl"></i>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-3">
+                        <a href="{% url 'admin_user_list' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-primary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-list text-primary-600 mr-3"></i>View All
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                        <a href="{% url 'admin_user_add' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-secondary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-plus text-secondary-600 mr-3"></i>Add New
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Courses Model -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300">
+                <div class="bg-gradient-to-r from-secondary-500 to-secondary-600 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Courses</h3>
+                            <p class="text-secondary-100">{{ total_courses|default:0 }} records</p>
+                        </div>
+                        <i class="fas fa-book text-white text-2xl"></i>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-3">
+                        <a href="{% url 'admin_course_list' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-primary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-list text-primary-600 mr-3"></i>View All
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                        <a href="{% url 'admin_course_add' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-secondary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-plus text-secondary-600 mr-3"></i>Add New
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barter Offers Model -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300">
+                <div class="bg-gradient-to-r from-accent-500 to-accent-600 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Barter Offers</h3>
+                            <p class="text-accent-100">{{ total_barters|default:0 }} records</p>
+                        </div>
+                        <i class="fas fa-handshake text-white text-2xl"></i>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-3">
+                        <a href="{% url 'admin_barter_list' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-primary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-list text-primary-600 mr-3"></i>View All
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                        <a href="{% url 'admin_barter_add' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-secondary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-plus text-secondary-600 mr-3"></i>Add New
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enrollments Model -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300">
+                <div class="bg-gradient-to-r from-purple-500 to-purple-600 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Enrollments</h3>
+                            <p class="text-purple-100">{{ total_enrollments|default:0 }} records</p>
+                        </div>
+                        <i class="fas fa-graduation-cap text-white text-2xl"></i>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-3">
+                        <a href="{% url 'admin_enrollment_list' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-primary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-list text-primary-600 mr-3"></i>View All
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                        <a href="{% url 'admin_enrollment_add' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-secondary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-plus text-secondary-600 mr-3"></i>Add New
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages Model -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300">
+                <div class="bg-gradient-to-r from-indigo-500 to-indigo-600 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Messages</h3>
+                            <p class="text-indigo-100">{{ total_messages|default:0 }} records</p>
+                        </div>
+                        <i class="fas fa-envelope text-white text-2xl"></i>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-3">
+                        <a href="{% url 'admin_message_list' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-primary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-list text-primary-600 mr-3"></i>View All
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                        <a href="{% url 'admin_message_add' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-secondary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-plus text-secondary-600 mr-3"></i>Add New
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications Model -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300">
+                <div class="bg-gradient-to-r from-pink-500 to-pink-600 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Notifications</h3>
+                            <p class="text-pink-100">{{ total_notifications|default:0 }} records</p>
+                        </div>
+                        <i class="fas fa-bell text-white text-2xl"></i>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-3">
+                        <a href="{% url 'admin_notification_list' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-primary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-list text-primary-600 mr-3"></i>View All
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                        <a href="{% url 'admin_notification_add' %}" class="flex items-center justify-between p-3 bg-neutral-50 hover:bg-secondary-50 rounded-lg transition-colors">
+                            <span class="flex items-center">
+                                <i class="fas fa-plus text-secondary-600 mr-3"></i>Add New
+                            </span>
+                            <i class="fas fa-chevron-right text-neutral-400"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

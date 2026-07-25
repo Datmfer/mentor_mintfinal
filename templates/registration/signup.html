@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+
+{% block title %}Sign Up - MentorMint{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-lg w-full space-y-8 bg-white/90 backdrop-blur-sm p-10 rounded-3xl shadow-2xl border border-white/20 transition-all duration-300 hover:shadow-3xl hover:scale-[1.02]">
+        <!-- Logo and Header -->
+        <div class="text-center">
+            <div class="mx-auto w-20 h-20 bg-gradient-to-r from-sky-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg">
+                <i class="fas fa-graduation-cap text-white text-2xl"></i>
+            </div>
+            <h2 class="text-4xl font-bold bg-gradient-to-r from-sky-600 to-blue-700 bg-clip-text text-transparent mb-2">Join MentorMint</h2>
+            <p class="text-gray-600 text-lg">Unlock your potential with Nepal's premier learning platform</p>
+            <div class="flex items-center justify-center mt-4 space-x-6 text-sm text-gray-500">
+                <div class="flex items-center">
+                    <i class="fas fa-users text-sky-500 mr-2"></i>
+                    <span>10,000+ Students</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="fas fa-chalkboard-teacher text-green-500 mr-2"></i>
+                    <span>500+ Experts</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sign Up Form -->
+        <form class="mt-8 space-y-6" method="POST" novalidate>
+            {% csrf_token %}
+            
+            <!-- Role Selection -->
+            <div class="bg-gradient-to-r from-sky-50 to-blue-50 p-4 rounded-xl border border-sky-200">
+                <h3 class="text-sm font-semibold text-gray-800 mb-3 flex items-center">
+                    <i class="fas fa-user-tag text-sky-600 mr-2"></i>
+                    Choose Your Role
+                </h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="relative cursor-pointer">
+                        <input type="radio" name="role" value="student" class="sr-only peer" checked>
+                        <div class="p-3 rounded-lg border-2 border-gray-200 peer-checked:border-sky-500 peer-checked:bg-sky-50 transition-all duration-200 hover:border-sky-300">
+                            <div class="flex items-center">
+                                <i class="fas fa-user-graduate text-sky-600 mr-2"></i>
+                                <span class="text-sm font-medium text-gray-700">Student</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Learn from experts</p>
+                        </div>
+                    </label>
+                    <label class="relative cursor-pointer">
+                        <input type="radio" name="role" value="expert" class="sr-only peer">
+                        <div class="p-3 rounded-lg border-2 border-gray-200 peer-checked:border-green-500 peer-checked:bg-green-50 transition-all duration-200 hover:border-green-300">
+                            <div class="flex items-center">
+                                <i class="fas fa-chalkboard-teacher text-green-600 mr-2"></i>
+                                <span class="text-sm font-medium text-gray-700">Expert</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Share your knowledge</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="space-y-5">
+                {% for field in form %}
+                <div class="space-y-1">
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-gray-700 flex items-center">
+                        {% if field.name == 'username' %}
+                            <i class="fas fa-user text-sky-500 mr-2"></i>
+                        {% elif field.name == 'email' %}
+                            <i class="fas fa-envelope text-blue-500 mr-2"></i>
+                        {% elif field.name == 'first_name' %}
+                            <i class="fas fa-id-card text-green-500 mr-2"></i>
+                        {% elif field.name == 'last_name' %}
+                            <i class="fas fa-id-card text-green-500 mr-2"></i>
+                        {% elif 'password' in field.name %}
+                            <i class="fas fa-lock text-red-500 mr-2"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle text-gray-500 mr-2"></i>
+                        {% endif %}
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
+                    </label>
+                    <div class="mt-1 relative">
+                        {{ field|add_class:"appearance-none block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition duration-200 ease-in-out bg-white/80 backdrop-blur-sm" }}
+                        {% if field.help_text %}
+                        <div class="mt-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
+                            <p class="text-xs text-blue-700 flex items-start">
+                                <i class="fas fa-info-circle text-blue-500 mr-1 mt-0.5 flex-shrink-0"></i>
+                                {{ field.help_text }}
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if field.errors %}
+                    <div class="mt-2 p-2 bg-red-50 rounded-lg border border-red-200">
+                        <div class="text-sm text-red-700 flex items-start">
+                            <i class="fas fa-exclamation-triangle text-red-500 mr-2 mt-0.5 flex-shrink-0"></i>
+                            {{ field.errors|first }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Benefits Section -->
+            <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-xl border border-green-200">
+                <h4 class="text-sm font-semibold text-gray-800 mb-2 flex items-center">
+                    <i class="fas fa-star text-yellow-500 mr-2"></i>
+                    What you'll get:
+                </h4>
+                <div class="grid grid-cols-1 gap-2 text-xs text-gray-600">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        <span>Access to 100+ Nepal-focused courses</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        <span>Connect with verified local experts</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        <span>Skill bartering opportunities</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        <span>AI-powered career guidance</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" class="group relative w-full flex justify-center py-4 px-6 border border-transparent text-base font-semibold rounded-xl text-white bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-[1.02]">
+                    <span class="absolute left-0 inset-y-0 flex items-center pl-4">
+                        <i class="fas fa-rocket text-sky-300 group-hover:text-sky-200 transition-colors duration-200"></i>
+                    </span>
+                    <span class="ml-3">Start Your Journey</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Sign In Link -->
+        <div class="text-center">
+            <div class="relative">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-gray-300"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-2 bg-white text-gray-500">or</span>
+                </div>
+            </div>
+            <div class="mt-6">
+                <p class="text-gray-600">
+                    Already have an account?
+                    <a href="{% url 'login' %}" class="font-semibold text-sky-600 hover:text-sky-500 transition-colors duration-200 underline decoration-2 underline-offset-2">
+                        Sign in here
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Trust Indicators -->
+        <div class="mt-8 pt-6 border-t border-gray-200">
+            <div class="flex items-center justify-center space-x-8 text-xs text-gray-500">
+                <div class="flex items-center">
+                    <i class="fas fa-shield-alt text-green-500 mr-1"></i>
+                    <span>Secure & Safe</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="fas fa-clock text-blue-500 mr-1"></i>
+                    <span>Quick Setup</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="fas fa-heart text-red-500 mr-1"></i>
+                    <span>Made in Nepal</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(to bottom, #0ea5e9, #3b82f6);
+        border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(to bottom, #0284c7, #2563eb);
+    }
+    
+    /* Enhanced form input focus styles */
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15), 0 4px 12px rgba(14, 165, 233, 0.1);
+        transform: translateY(-1px);
+    }
+    
+    /* Smooth animations */
+    @keyframes slideInUp {
+        from { 
+            opacity: 0; 
+            transform: translateY(30px) scale(0.95); 
+        }
+        to { 
+            opacity: 1; 
+            transform: translateY(0) scale(1); 
+        }
+    }
+    
+    @keyframes fadeInStagger {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .max-w-lg {
+        animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    
+    .space-y-5 > div {
+        animation: fadeInStagger 0.4s ease-out forwards;
+    }
+    
+    .space-y-5 > div:nth-child(1) { animation-delay: 0.1s; }
+    .space-y-5 > div:nth-child(2) { animation-delay: 0.2s; }
+    .space-y-5 > div:nth-child(3) { animation-delay: 0.3s; }
+    .space-y-5 > div:nth-child(4) { animation-delay: 0.4s; }
+    .space-y-5 > div:nth-child(5) { animation-delay: 0.5s; }
+    
+    /* Role selection hover effects */
+    .role-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .role-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Button pulse effect */
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    button[type="submit"]:hover {
+        animation: pulse 2s infinite;
+    }
+    
+    /* Glassmorphism effect */
+    .backdrop-blur-sm {
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+    
+    /* Custom gradient text */
+    .bg-clip-text {
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+</style>
+{% endblock %}

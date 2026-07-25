@@ -1,0 +1,401 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50/20">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Loading State -->
+        <div id="loading-indicator" class="fixed inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50 hidden">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
+        </div>
+
+        <!-- Welcome Header -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 mb-8 transform transition-all duration-300 hover:shadow-xl border border-neutral-100">
+            <h1 class="text-3xl md:text-4xl font-bold text-neutral-900 mb-2">Welcome back, {{ request.user.get_full_name|default:request.user.username }}! 👋</h1>
+            <p class="text-neutral-600 text-lg">Here's what's happening with your learning today.</p>
+        
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+                <div class="bg-gradient-to-br from-primary-50 to-primary-100 p-6 rounded-xl border border-primary-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-primary-500 text-white mr-4">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-neutral-600">Enrolled</p>
+                            <p class="text-2xl font-bold text-neutral-900">{{ enrollments|length }} courses</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-secondary-50 to-secondary-100 p-6 rounded-xl border border-secondary-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-secondary-500 text-white mr-4">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-neutral-600">Learning Hours</p>
+                            <p class="text-2xl font-bold text-neutral-900">{{ total_learning_hours|default:0 }}h</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-accent-50 to-accent-100 p-6 rounded-xl border border-accent-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-accent-500 text-white mr-4">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-neutral-600">Completed</p>
+                            <p class="text-2xl font-bold text-neutral-900">{{ completed_courses }} courses</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-primary-50 to-secondary-50 p-6 rounded-xl border border-primary-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-gradient-to-r from-primary-500 to-secondary-500 text-white mr-4">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-neutral-600">Upcoming</p>
+                            <p class="text-2xl font-bold text-neutral-900">{{ upcoming_sessions|length }} sessions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Continue Learning -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl border border-neutral-100">
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-neutral-900">Continue Learning</h2>
+                        <a href="{% url 'course_list' %}" class="text-primary-600 hover:text-primary-800 text-sm font-medium flex items-center">
+                            View All <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                        </a>
+                    </div>
+                    {% if enrollments %}
+                        {% for enrollment in enrollments|slice:":2" %}
+                        <div class="border-b border-gray-100 pb-6 mb-6 last:border-0 last:pb-0 last:mb-0">
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <div class="w-full sm:w-32 h-24 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                                    {% if enrollment.course.image %}
+                                        <img src="{{ enrollment.course.image.url }}" alt="{{ enrollment.course.name }}" class="w-full h-full object-cover">
+                                    {% else %}
+                                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-100 to-secondary-100">
+                                            <i class="fas fa-book text-2xl text-primary-500"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-lg">{{ enrollment.course.name }}</h3>
+                                    <div class="mt-2">
+                                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                                            <span>Progress</span>
+                                            <span>{{ enrollment.completion_percentage|default:0 }}%</span>
+                                        </div>
+                                        <div class="w-full bg-neutral-200 rounded-full h-3 overflow-hidden">
+                                            <div class="bg-gradient-to-r from-primary-500 to-secondary-500 h-3 rounded-full w-[{{ enrollment.completion_percentage|default:0 }}%]"></div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <a href="{% url 'course_detail' enrollment.course.id %}" class="bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 text-white px-6 py-3 rounded-xl text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg">
+                                            Continue <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-6 pt-0">
+                            <div class="text-center py-8 border-2 border-dashed border-gray-200 rounded-lg">
+                                <i class="fas fa-book-open text-4xl text-gray-300 mb-3"></i>
+                                <h3 class="text-lg font-medium text-gray-700">No active courses</h3>
+                                <p class="text-gray-500 mt-1 mb-4 max-w-md mx-auto">You haven't enrolled in any courses yet. Explore our catalog to get started!</p>
+                                <a href="{% url 'course_list' %}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary-600 to-secondary-600 text-white rounded-xl hover:from-primary-700 hover:to-secondary-700 transition-all duration-200 shadow-md hover:shadow-lg">
+                                    <i class="fas fa-search mr-2"></i> Browse Courses
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Upcoming Sessions -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">Upcoming Sessions</h2>
+                        <a href="{% url 'mentoring_session_list' %}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
+                            View All <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                        </a>
+                    </div>
+                    {% if upcoming_sessions %}
+                        <div class="space-y-4">
+                            {% for session in upcoming_sessions|slice:":3" %}
+                            <div class="border border-gray-100 rounded-xl p-4 hover:shadow-md">
+                                <h3 class="font-medium">{{ session.topic }}</h3>
+                                <div class="flex items-center text-sm text-gray-500 mt-1">
+                                    <i class="far fa-calendar-alt mr-2"></i>
+                                    <span>{{ session.start_time|date:"M d, Y" }} • {{ session.start_time|time:"g:i A" }}</span>
+                                </div>
+                                <div class="mt-2">
+                                    <a href="#" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                        Join Session
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8 border-2 border-dashed border-gray-200 rounded-lg">
+                            <i class="fas fa-calendar-alt text-4xl text-gray-300 mb-3"></i>
+                            <h3 class="text-lg font-medium text-gray-700">No upcoming sessions</h3>
+                            <p class="text-gray-500 mt-1 mb-4 max-w-md mx-auto">You don't have any upcoming sessions scheduled.</p>
+                            <a href="{% url 'mentoring_session_list' %}" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                                Book a Session
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="space-y-6">
+            <!-- Learning Goals -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Learning Goals</h2>
+                        <button class="text-blue-600 hover:text-blue-800" data-bs-toggle="modal" data-bs-target="#addGoalModal">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        {% for goal in learning_goals %}
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>{{ goal.title }}</span>
+                                <span>{% if 'current' in goal %}{{ goal.current }}{% else %}{{ goal.progress }}%{% endif %}</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                {% if goal.color == 'green' %}
+                                <div class="bg-green-500 h-2 rounded-full w-[{{ goal.progress }}%]"></div>
+                                {% elif goal.color == 'red' %}
+                                <div class="bg-red-500 h-2 rounded-full w-[{{ goal.progress }}%]"></div>
+                                {% elif goal.color == 'yellow' %}
+                                <div class="bg-yellow-500 h-2 rounded-full w-[{{ goal.progress }}%]"></div>
+                                {% else %}
+                                <div class="bg-blue-500 h-2 rounded-full w-[{{ goal.progress }}%]"></div>
+                                {% endif %}
+                            </div>
+                            {% if goal.target %}
+                            <p class="text-xs text-gray-500 mt-1">
+                                Target: {{ goal.target }}
+                                {% if goal.due_date %}
+                                • Due: {{ goal.due_date }}
+                                {% endif %}
+                            </p>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-500 text-center py-4">No learning goals set yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md">
+                <div class="p-6">
+                    <h2 class="text-xl font-semibold mb-4">Quick Actions</h2>
+                    <div class="space-y-3">
+                        <a href="{% url 'course_list' %}" class="flex items-center p-3 bg-gray-50 hover:bg-gray-100 rounded-lg">
+                            <div class="bg-blue-100 p-2 rounded-lg mr-3">
+                                <i class="fas fa-book text-blue-600"></i>
+                            </div>
+                            <span>Browse Courses</span>
+                        </a>
+                        <a href="{% url 'mentoring_session_list' %}" class="flex items-center p-3 bg-gray-50 hover:bg-gray-100 rounded-lg">
+                            <div class="bg-green-100 p-2 rounded-lg mr-3">
+                                <i class="fas fa-video text-green-600"></i>
+                            </div>
+                            <span>Book a Session</span>
+                        </a>
+                        <a href="{% url 'edit_profile' %}" class="flex items-center p-3 bg-gray-50 hover:bg-gray-100 rounded-lg">
+                            <div class="bg-purple-100 p-2 rounded-lg mr-3">
+                                <i class="fas fa-user-edit text-purple-600"></i>
+                            </div>
+                            <span>Update Profile</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Badges -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">My Badges</h2>
+                        <a href="#" class="text-blue-500 hover:underline text-sm">View All</a>
+                    </div>
+                    {% if badges %}
+                        <div class="grid grid-cols-3 gap-4">
+                            {% for badge in badges|slice:":6" %}
+                            <div class="text-center">
+                                <div class="bg-yellow-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-award text-2xl text-yellow-500"></i>
+                                </div>
+                                <p class="text-xs font-medium text-gray-700">{{ badge.badge.name|truncatechars:12 }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8 border-2 border-dashed border-gray-200 rounded-lg">
+                            <i class="fas fa-trophy text-4xl text-gray-300 mb-3"></i>
+                            <h3 class="text-lg font-medium text-gray-700">No badges earned yet</h3>
+                            <p class="text-gray-500 mt-1 mb-4 max-w-md mx-auto">Earn badges by completing courses and sessions</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommended Courses -->
+    <div class="mt-12">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Recommended For You</h2>
+            <a href="{% url 'course_list' %}" class="text-blue-600 hover:underline">View All</a>
+        </div>
+        {% if recommended_courses %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for course in recommended_courses %}
+                <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                    {% if course.image %}
+                    <img src="{{ course.image.url }}" alt="{{ course.name }}" class="w-full h-40 object-cover">
+                    {% else %}
+                    <div class="h-40 bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center">
+                        <i class="fas fa-book text-4xl text-blue-400"></i>
+                    </div>
+                    {% endif %}
+                <div class="p-6">
+                    <h3 class="font-semibold text-lg mb-2">{{ course.name }}</h3>
+                    <p class="text-gray-600 text-sm mb-4">{{ course.description|truncatewords:15 }}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-yellow-500">
+                            <i class="fas fa-star"></i> {{ course.avg_rating|default:'0.0'|floatformat:1 }}
+                            <span class="text-gray-500 text-xs">({{ course.review_count|default:0 }})</span>
+                        </span>
+                        <a href="{% url 'course_detail' course.id %}" class="text-blue-600 hover:underline">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-xl shadow-sm p-8 text-center">
+            <p class="text-gray-500 mb-4">No recommended courses found. Complete your profile to get better recommendations.</p>
+            <a href="{% url 'edit_profile' %}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                <i class="fas fa-user-edit mr-2"></i> Complete Profile
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="mt-12">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Recent Activity</h2>
+            <a href="#" class="text-blue-600 hover:underline">View All</a>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+            {% if recent_activity %}
+                <div class="space-y-4">
+                    {% for activity in recent_activity %}
+                    <div class="flex items-start p-4 hover:bg-gray-50 rounded-lg transition-colors">
+                        <div class="flex-shrink-0">
+                            <div class="h-10 w-10 rounded-full {{ activity.bg_color }} flex items-center justify-center">
+                                <i class="fas fa-{{ activity.icon }} {{ activity.color }}"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <p class="text-sm font-medium text-gray-900">
+                                {{ activity.title }}
+                            </p>
+                            <p class="text-sm text-gray-500">
+                                {{ activity.timestamp|timesince }} ago
+                            </p>
+                        </div>
+                        {% if activity.link %}
+                        <div class="ml-4">
+                            <a href="{{ activity.link }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                View <span class="sr-only">{{ activity.title }}</span>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <p class="text-gray-500">No recent activity to show.</p>
+                    <p class="text-sm text-gray-400 mt-2">Your activity will appear here as you use the platform.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add loading state to all links and forms
+    document.addEventListener('DOMContentLoaded', function() {
+        const loadingIndicator = document.getElementById('loading-indicator');
+        
+        // Show loading indicator when navigating
+        document.querySelectorAll('a[href^="/"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                // Don't show loading for external links or anchor links
+                if (this.hostname === window.location.hostname && !this.getAttribute('target') && this.getAttribute('href') !== '#') {
+                    loadingIndicator.classList.remove('hidden');
+                }
+            });
+        });
+        
+        // Hide loading indicator when page is fully loaded
+        window.addEventListener('load', function() {
+            loadingIndicator.classList.add('hidden');
+        });
+        
+        // Hide loading indicator if there's an error
+        window.addEventListener('error', function() {
+            loadingIndicator.classList.add('hidden');
+        });
+    });
+    
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            if (targetId === '#') return;
+            
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 20,
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base_barter.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>Potential Barter Matches</h2>
+                <a href="{% url 'barter:list' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left"></i> Back to All Offers
+                </a>
+            </div>
+            <p class="text-muted">Find perfect matches for your skills and needs.</p>
+        </div>
+    </div>
+
+    {% if matches %}
+        <div class="row">
+            {% for match in matches %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Match #{{ forloop.counter }}</h5>
+                            <span class="badge badge-info">{{ match.match_score }}% Match</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header bg-light">
+                                            <h6>Your Offer</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <h5>{{ match.your_offer.title }}</h5>
+                                            <p class="text-muted">{{ match.your_offer.description|truncatewords:20 }}</p>
+                                            <div class="mb-2">
+                                                <strong>Offering:</strong>
+                                                {% for skill in match.your_offer.skills_offered.all %}
+                                                    <span class="badge badge-primary">{{ skill.name }}</span>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Seeking:</strong>
+                                                {% for skill in match.your_offer.skills_wanted.all %}
+                                                    <span class="badge badge-secondary">{{ skill.name }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="card-footer bg-transparent">
+                                            <a href="{% url 'barter:detail' pk=match.your_offer.pk %}" class="btn btn-sm btn-outline-primary">View Details</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header bg-light">
+                                            <h6>Potential Match</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <h5>{{ match.matching_offer.title }}</h5>
+                                            <p class="text-muted">{{ match.matching_offer.description|truncatewords:20 }}</p>
+                                            <div class="mb-2">
+                                                <strong>Offering:</strong>
+                                                {% for skill in match.matching_offer.skills_offered.all %}
+                                                    <span class="badge badge-primary">{{ skill.name }}</span>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Seeking:</strong>
+                                                {% for skill in match.matching_offer.skills_wanted.all %}
+                                                    <span class="badge badge-secondary">{{ skill.name }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="card-footer bg-transparent">
+                                            <a href="{% url 'barter:detail' pk=match.matching_offer.pk %}" class="btn btn-sm btn-outline-primary">View Details</a>
+                                            <a href="{% url 'barter:send_message' pk=match.matching_offer.pk %}" class="btn btn-sm btn-success">Contact</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    <h4 class="alert-heading">No matches found</h4>
+                    <p>We couldn't find any matches for your current barter offers. Try creating a new offer or check back later.</p>
+                    <hr>
+                    <a href="{% url 'barter:create' %}" class="btn btn-primary">Create New Offer</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

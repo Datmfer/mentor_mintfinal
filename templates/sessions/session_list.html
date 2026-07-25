@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Available Mentoring Sessions</h1>
+<div class="space-y-4">
+    {% for session in sessions %}
+    <div class="bg-white p-4 rounded-lg shadow-md">
+        <h3 class="font-bold">{{ session.topic }}</h3>
+        <p class="text-sm text-gray-600">With: {{ session.expert.get_full_name }}</p>
+        <p>{{ session.description }}</p>
+        <p class="text-sm">{{ session.start_time|date:"F d, Y, P" }} - {{ session.end_time|date:"P" }}</p>
+        <a href="{% url 'book_session' session.id %}" class="bg-blue-500 text-white px-4 py-2 rounded-md mt-2 inline-block">Book Now</a>
+    </div>
+    {% empty %}
+    <p>No mentoring sessions available at the moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

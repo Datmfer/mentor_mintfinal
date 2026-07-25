@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentorMint - {% block title %}Home{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        secondary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        accent: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                            200: '#fef08a',
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                            700: '#a16207',
+                            800: '#854d0e',
+                            900: '#713f12',
+                        },
+                        neutral: {
+                            50: '#fafafa',
+                            100: '#f5f5f5',
+                            200: '#e5e5e5',
+                            300: '#d4d4d4',
+                            400: '#a3a3a3',
+                            500: '#737373',
+                            600: '#525252',
+                            700: '#404040',
+                            800: '#262626',
+                            900: '#171717',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Smooth scrolling for the entire site */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f5f5f5;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #0ea5e9;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0284c7;
+        }
+        
+        /* Custom Animations */
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        
+        @keyframes fade-in-up {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fade-in-right {
+            0% { opacity: 0; transform: translateX(30px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: calc(200px + 100%) 0; }
+        }
+        
+        .animate-blob {
+            animation: blob 7s infinite;
+        }
+        
+        .animate-fade-in-up {
+            animation: fade-in-up 0.8s ease-out forwards;
+        }
+        
+        .animate-fade-in-right {
+            animation: fade-in-right 0.8s ease-out forwards;
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .animate-shimmer {
+            background: linear-gradient(90deg, #f0f0f0 0px, #e0e0e0 40px, #f0f0f0 80px);
+            background-size: 200px;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        .animation-delay-200 { animation-delay: 0.2s; }
+        .animation-delay-400 { animation-delay: 0.4s; }
+        .animation-delay-600 { animation-delay: 0.6s; }
+        .animation-delay-800 { animation-delay: 0.8s; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+        
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #e9e6e0 25%, #f5f3f0 50%, #e9e6e0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        /* Glass morphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        /* Hover effects */
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* Button pulse effect */
+        .btn-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Improved mobile menu */
+        .mobile-menu-enter {
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script>
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const userMenuButton = document.getElementById('user-menu-button');
+            const userDropdown = document.getElementById('user-dropdown');
+            
+            // Notification and dropdown handling
+            const notificationsButton = document.getElementById('notifications-button');
+            const notificationsMenu = document.getElementById('notifications-menu');
+            const barterButton = document.getElementById('barter-dropdown-button');
+            const barterMenu = document.getElementById('barter-dropdown-menu');
+            
+            // Toggle notifications dropdown
+            if (notificationsButton && notificationsMenu) {
+                notificationsButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    notificationsMenu.classList.toggle('hidden');
+                    
+                    // Close when clicking outside
+                    document.addEventListener('click', function closeMenu(e) {
+                        if (!notificationsButton.contains(e.target) && !notificationsMenu.contains(e.target)) {
+                            notificationsMenu.classList.add('hidden');
+                            document.removeEventListener('click', closeMenu);
+                        }
+                    });
+                });
+            }
+            
+            // Barter dropdown hover handling
+            if (barterButton && barterMenu) {
+                barterButton.addEventListener('mouseenter', () => {
+                    barterMenu.classList.remove('hidden');
+                });
+                
+                barterMenu.addEventListener('mouseenter', () => {
+                    barterMenu.classList.remove('hidden');
+                });
+                
+                barterMenu.addEventListener('mouseleave', () => {
+                    barterMenu.classList.add('hidden');
+                });
+                
+                barterButton.addEventListener('mouseleave', (e) => {
+                    setTimeout(() => {
+                        if (!barterMenu.matches(':hover')) {
+                            barterMenu.classList.add('hidden');
+                        }
+                    }, 200);
+                });
+            }
+
+            // Notifications dropdown toggle (handled in the earlier part of the file)
+
+            // Mobile notifications dropdown
+            const mobileNotificationsButton = document.getElementById('mobile-notifications-button');
+            const mobileNotificationsMenu = document.getElementById('mobile-notifications-menu');
+            
+            if (mobileNotificationsButton && mobileNotificationsMenu) {
+                mobileNotificationsButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    mobileNotificationsMenu.classList.toggle('hidden');
+                });
+                
+                // Close when clicking outside
+                document.addEventListener('click', function closeMenu(e) {
+                    if (!mobileNotificationsButton.contains(e.target) && 
+                        !mobileNotificationsMenu.contains(e.target)) {
+                        mobileNotificationsMenu.classList.add('hidden');
+                        document.removeEventListener('click', closeMenu);
+                    }
+                });
+            }
+            
+            // Toggle mobile menu
+            if (mobileMenuButton && mobileMenu) {
+                mobileMenuButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    mobileMenu.classList.toggle('hidden');
+                    // Close user dropdown if open
+                    if (userDropdown && !userDropdown.classList.contains('hidden')) {
+                        userDropdown.classList.add('hidden');
+                    }
+                });
+            }
+            
+            // Toggle user dropdown
+            if (userMenuButton && userDropdown) {
+                userMenuButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('hidden');
+                    // Close mobile menu if open
+                    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            }
+            
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', function() {
+                if (userDropdown && !userDropdown.classList.contains('hidden')) {
+                    userDropdown.classList.add('hidden');
+                }
+                if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+            
+            // Prevent dropdowns from closing when clicking inside them
+            if (userDropdown) {
+                userDropdown.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            }
+            if (mobileMenu) {
+                mobileMenu.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            }
+        });
+    </script>
+</head>
+<body class="bg-gradient-to-br from-primary-50 to-secondary-50 min-h-screen flex flex-col">
+    <!-- Modern Navigation Bar -->
+    <nav class="bg-white/95 backdrop-blur-md border-b border-primary-100 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Enhanced Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="{% url 'home' %}" class="flex items-center space-x-3 group">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-xl flex items-center justify-center transform group-hover:scale-110 transition-all duration-300">
+                            <i class="fas fa-graduation-cap text-white text-lg"></i>
+                        </div>
+                        <span class="text-2xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">
+                            MentorMint
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Enhanced Desktop Menu -->
+                <div class="hidden md:flex md:items-center md:space-x-2">
+                    <a href="{% url 'course_list' %}" class="nav-link group flex items-center px-4 py-2 rounded-xl text-neutral-700 hover:text-primary-600 hover:bg-primary-50 transition-all duration-300 font-medium">
+                        <div class="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-primary-200 transition-colors">
+                            <i class="fas fa-book text-primary-600 text-sm"></i>
+                        </div>
+                        Courses
+                    </a>
+                    <a href="{% url 'mentor_index' %}" class="nav-link group flex items-center px-4 py-2 rounded-xl text-neutral-700 hover:text-secondary-600 hover:bg-secondary-50 transition-all duration-300 font-medium">
+                        <div class="w-8 h-8 bg-secondary-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-secondary-200 transition-colors">
+                            <i class="fas fa-user-tie text-secondary-600 text-sm"></i>
+                        </div>
+                        Mentors
+                    </a>
+                    <a href="{% url 'barter:list' %}" class="nav-link group flex items-center px-4 py-2 rounded-xl text-neutral-700 hover:text-accent-600 hover:bg-accent-50 transition-all duration-300 font-medium">
+                        <div class="w-8 h-8 bg-accent-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-accent-200 transition-colors">
+                            <i class="fas fa-exchange-alt text-accent-600 text-sm"></i>
+                        </div>
+                        Barter
+                    </a>
+                    <a href="{% url 'career_guidance' %}" class="nav-link group flex items-center px-4 py-2 rounded-xl text-neutral-700 hover:text-primary-600 hover:bg-primary-50 transition-all duration-300 font-medium">
+                        <div class="w-8 h-8 bg-gradient-to-r from-primary-100 to-secondary-100 rounded-lg flex items-center justify-center mr-3 group-hover:from-primary-200 group-hover:to-secondary-200 transition-all">
+                            <i class="fas fa-brain text-primary-600 text-sm"></i>
+                        </div>
+                        Career AI
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        <!-- Enhanced User Actions -->
+                        <div class="flex items-center space-x-3">
+                            <!-- Messages Icon -->
+                            <div class="relative">
+                                <a href="{% url 'inbox' %}" class="flex items-center justify-center w-10 h-10 bg-primary-100 hover:bg-primary-200 rounded-xl transition-all duration-300 group">
+                                    <i class="fas fa-envelope text-primary-600 group-hover:scale-110 transition-transform"></i>
+                                    {% if unread_messages_count > 0 %}
+                                    <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
+                                        {{ unread_messages_count }}
+                                    </span>
+                                    {% endif %}
+                                </a>
+                            </div>
+                            
+                            <!-- Notifications Icon -->
+                            <div class="relative">
+                                <button id="notifications-button" class="flex items-center justify-center w-10 h-10 bg-secondary-100 hover:bg-secondary-200 rounded-xl transition-all duration-300 group">
+                                    <i class="fas fa-bell text-secondary-600 group-hover:scale-110 transition-transform"></i>
+                                    {% if user.unread_notifications_count > 0 %}
+                                    <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold animate-pulse">
+                                        {{ user.unread_notifications_count }}
+                                    </span>
+                                    {% endif %}
+                                </button>
+                                <!-- Enhanced Notifications Dropdown -->
+                                <div class="hidden absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-2xl border border-neutral-200 py-2 z-50" id="notifications-menu">
+                                    <div class="px-4 py-3 border-b border-neutral-100">
+                                        <div class="flex justify-between items-center">
+                                            <h3 class="text-lg font-semibold text-neutral-800 flex items-center">
+                                                <i class="fas fa-bell text-secondary-500 mr-2"></i>
+                                                Notifications
+                                            </h3>
+                                            <form method="post" action="{% url 'mark_all_notifications_read' %}" class="inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="text-xs text-primary-600 hover:text-primary-800 font-medium px-2 py-1 rounded-lg hover:bg-primary-50 transition-colors">
+                                                    Mark all read
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <div class="max-h-96 overflow-y-auto">
+                                        {% for notification in user.notifications.all|slice:":10" %}
+                                        <a href="{{ notification.get_absolute_url }}" class="block px-4 py-3 {% if not notification.is_read %}bg-primary-50 border-l-4 border-primary-500{% endif %} hover:bg-neutral-50 transition-colors">
+                                            <p class="text-sm text-neutral-800 {% if not notification.is_read %}font-medium{% endif %}">{{ notification.message }}</p>
+                                            <p class="text-xs text-neutral-500 mt-1">{{ notification.created_at|timesince }} ago</p>
+                                        </a>
+                                        {% empty %}
+                                        <div class="px-4 py-8 text-center">
+                                            <i class="fas fa-bell-slash text-neutral-300 text-2xl mb-2"></i>
+                                            <p class="text-sm text-neutral-500">No notifications yet</p>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="px-4 py-3 border-t border-neutral-100 text-center">
+                                        <a href="{% url 'notifications' %}" class="text-sm text-primary-600 hover:text-primary-800 font-medium">View all notifications</a>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <!-- Enhanced User Profile -->
+                            <div class="relative">
+                                <button id="user-menu-button" class="flex items-center space-x-3 bg-white hover:bg-neutral-50 rounded-2xl px-4 py-2 border border-neutral-200 transition-all duration-300 group">
+                                    <div class="w-10 h-10 rounded-xl bg-gradient-to-r from-primary-500 to-secondary-500 flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                                        {{ user.username|first|upper }}
+                                    </div>
+                                    <div class="hidden sm:block text-left">
+                                        <p class="text-sm font-semibold text-neutral-800">{{ user.username }}</p>
+                                        <p class="text-xs text-neutral-500 capitalize">{{ user.role }}</p>
+                                    </div>
+                                    <i class="fas fa-chevron-down text-neutral-400 group-hover:text-neutral-600 transition-colors"></i>
+                                </button>
+                                <!-- Enhanced User Dropdown -->
+                                <div id="user-dropdown" class="hidden origin-top-right absolute right-0 mt-3 w-64 rounded-2xl shadow-2xl bg-white border border-neutral-200 py-2 z-50">
+                                    <!-- User Info Header -->
+                                    <div class="px-4 py-3 border-b border-neutral-100">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-12 h-12 rounded-xl bg-gradient-to-r from-primary-500 to-secondary-500 flex items-center justify-center text-white font-bold text-lg">
+                                                {{ user.username|first|upper }}
+                                            </div>
+                                            <div>
+                                                <p class="font-semibold text-neutral-800">{{ user.username }}</p>
+                                                <p class="text-sm text-neutral-500 capitalize">{{ user.role }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Menu Items -->
+                                    <div class="py-2">
+                                        {% if user.role == 'student' %}
+                                            <a href="{% url 'student_dashboard' %}" class="flex items-center px-4 py-3 text-sm text-neutral-700 hover:bg-primary-50 hover:text-primary-700 transition-colors group">
+                                                <div class="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-primary-200">
+                                                    <i class="fas fa-tachometer-alt text-primary-600 text-sm"></i>
+                                                </div>
+                                                Dashboard
+                                            </a>
+                                        {% elif user.role == 'expert' %}
+                                            <a href="{% url 'expert_dashboard' %}" class="flex items-center px-4 py-3 text-sm text-neutral-700 hover:bg-primary-50 hover:text-primary-700 transition-colors group">
+                                                <div class="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-primary-200">
+                                                    <i class="fas fa-tachometer-alt text-primary-600 text-sm"></i>
+                                                </div>
+                                                Dashboard
+                                            </a>
+                                            <a href="{% url 'manage_courses' %}" class="flex items-center px-4 py-3 text-sm text-neutral-700 hover:bg-secondary-50 hover:text-secondary-700 transition-colors group">
+                                                <div class="w-8 h-8 bg-secondary-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-secondary-200">
+                                                    <i class="fas fa-book text-secondary-600 text-sm"></i>
+                                                </div>
+                                                My Courses
+                                            </a>
+                                        {% elif user.role == 'admin' %}
+                                            <a href="{% url 'admin_dashboard' %}" class="flex items-center px-4 py-3 text-sm text-neutral-700 hover:bg-primary-50 hover:text-primary-700 transition-colors group">
+                                                <div class="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-primary-200">
+                                                    <i class="fas fa-tachometer-alt text-primary-600 text-sm"></i>
+                                                </div>
+                                                Admin Dashboard
+                                            </a>
+                                        {% endif %}
+                                        
+                                        <a href="{% url 'edit_profile' %}" class="flex items-center px-4 py-3 text-sm text-neutral-700 hover:bg-accent-50 hover:text-accent-700 transition-colors group">
+                                            <div class="w-8 h-8 bg-accent-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-accent-200">
+                                                <i class="fas fa-user-edit text-accent-600 text-sm"></i>
+                                            </div>
+                                            Edit Profile
+                                        </a>
+                                        
+                                        <a href="{% url 'password_change' %}" class="flex items-center px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50 transition-colors group">
+                                            <div class="w-8 h-8 bg-neutral-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-neutral-200">
+                                                <i class="fas fa-key text-neutral-600 text-sm"></i>
+                                            </div>
+                                            Change Password
+                                        </a>
+                                    </div>
+                                    
+                                    <!-- Logout Section -->
+                                    <div class="border-t border-neutral-100 pt-2">
+                                        <form method="post" action="{% url 'logout' %}" class="w-full">
+                                            {% csrf_token %}
+                                            <button type="submit" class="w-full flex items-center px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors group">
+                                                <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-red-200">
+                                                    <i class="fas fa-sign-out-alt text-red-600 text-sm"></i>
+                                                </div>
+                                                Sign out
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                        </div>
+                    {% else %}
+                        <!-- Enhanced Auth Buttons -->
+                        <div class="flex items-center space-x-3">
+                            <a href="{% url 'login' %}" class="flex items-center px-4 py-2 text-neutral-700 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-300 font-medium">
+                                <i class="fas fa-sign-in-alt mr-2"></i>
+                                Login
+                            </a>
+                            <a href="{% url 'signup' %}" class="bg-gradient-to-r from-primary-500 to-secondary-500 text-white hover:from-primary-600 hover:to-secondary-600 px-6 py-2 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+                                <i class="fas fa-user-plus mr-2"></i>
+                                Sign up
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Enhanced Mobile menu button -->
+                <div class="-mr-2 flex items-center md:hidden">
+                    <button type="button" id="mobile-menu-button" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 focus:outline-none transition-all duration-300">
+                        <span class="sr-only">Open main menu</span>
+                        <i class="fas fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Mobile menu -->
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="bg-white/95 backdrop-blur-md border-t border-neutral-200 shadow-lg">
+                <div class="px-4 py-4 space-y-2">
+                    <a href="{% url 'course_list' %}" class="flex items-center px-4 py-3 text-neutral-700 hover:bg-primary-50 hover:text-primary-600 rounded-xl transition-all duration-300 font-medium">
+                        <div class="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-book text-primary-600 text-sm"></i>
+                        </div>
+                        Courses
+                    </a>
+                    <a href="{% url 'mentor_index' %}" class="flex items-center px-4 py-3 text-neutral-700 hover:bg-secondary-50 hover:text-secondary-600 rounded-xl transition-all duration-300 font-medium">
+                        <div class="w-8 h-8 bg-secondary-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-user-tie text-secondary-600 text-sm"></i>
+                        </div>
+                        Mentors
+                    </a>
+                    <a href="{% url 'barter:list' %}" class="flex items-center px-4 py-3 text-neutral-700 hover:bg-accent-50 hover:text-accent-600 rounded-xl transition-all duration-300 font-medium">
+                        <div class="w-8 h-8 bg-accent-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-exchange-alt text-accent-600 text-sm"></i>
+                        </div>
+                        Barter
+                    </a>
+                    <a href="{% url 'career_guidance' %}" class="flex items-center px-4 py-3 text-neutral-700 hover:bg-primary-50 hover:text-primary-600 rounded-xl transition-all duration-300 font-medium">
+                        <div class="w-8 h-8 bg-gradient-to-r from-primary-100 to-secondary-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-brain text-primary-600 text-sm"></i>
+                        </div>
+                        Career AI
+                    </a>
+                    
+                    {% if user.is_authenticated %}
+                        <!-- Mobile User Section -->
+                        <div class="border-t border-neutral-200 pt-4 mt-4">
+                            <div class="flex items-center px-4 py-3 mb-3">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-r from-primary-500 to-secondary-500 flex items-center justify-center text-white font-bold">
+                                    {{ user.username|first|upper }}
+                                </div>
+                                <div class="ml-3">
+                                    <p class="font-semibold text-neutral-800">{{ user.username }}</p>
+                                    <p class="text-sm text-neutral-500 capitalize">{{ user.role }}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Mobile Notifications -->
+                            <button id="mobile-notifications-button" class="w-full flex items-center px-4 py-3 text-neutral-700 hover:bg-secondary-50 rounded-xl transition-all duration-300 font-medium">
+                                <div class="w-8 h-8 bg-secondary-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-bell text-secondary-600 text-sm"></i>
+                                </div>
+                                Notifications
+                                {% if user.unread_notifications_count > 0 %}
+                                <span class="ml-auto w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
+                                    {{ user.unread_notifications_count }}
+                                </span>
+                                {% endif %}
+                            </button>
+                            
+                            <div class="hidden mt-2 bg-white rounded-xl shadow-lg border border-neutral-200 mx-4" id="mobile-notifications-menu">
+                                <div class="px-4 py-3 border-b border-neutral-100">
+                                    <div class="flex justify-between items-center">
+                                        <h3 class="font-semibold text-neutral-800">Notifications</h3>
+                                        <form method="post" action="{% url 'mark_all_notifications_read' %}" class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="text-xs text-primary-600 hover:text-primary-800 font-medium">
+                                                Mark all read
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="max-h-64 overflow-y-auto">
+                                    {% for notification in user.notifications.all|slice:":5" %}
+                                    <a href="{{ notification.get_absolute_url }}" class="block px-4 py-3 {% if not notification.is_read %}bg-primary-50 border-l-4 border-primary-500{% endif %} hover:bg-neutral-50 transition-colors">
+                                        <p class="text-sm text-neutral-800 {% if not notification.is_read %}font-medium{% endif %}">{{ notification.message }}</p>
+                                        <p class="text-xs text-neutral-500 mt-1">{{ notification.created_at|timesince }} ago</p>
+                                    </a>
+                                    {% empty %}
+                                    <div class="px-4 py-6 text-center">
+                                        <i class="fas fa-bell-slash text-neutral-300 text-xl mb-2"></i>
+                                        <p class="text-sm text-neutral-500">No notifications</p>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Mobile Auth Buttons -->
+                        <div class="border-t border-neutral-200 pt-4 mt-4 px-4 space-y-3">
+                            <a href="{% url 'login' %}" class="w-full flex items-center justify-center px-4 py-3 text-neutral-700 hover:bg-primary-50 hover:text-primary-600 rounded-xl transition-all duration-300 font-medium border border-neutral-200">
+                                <i class="fas fa-sign-in-alt mr-2"></i>
+                                Login
+                            </a>
+                            <a href="{% url 'signup' %}" class="w-full flex items-center justify-center px-4 py-3 bg-gradient-to-r from-primary-500 to-secondary-500 text-white rounded-xl font-medium transition-all duration-300 shadow-lg">
+                                <i class="fas fa-user-plus mr-2"></i>
+                                Sign up
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Enhanced Main Content Area -->
+    <main class="flex-1 bg-gradient-to-br from-primary-50/30 to-secondary-50/30">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Enhanced Footer -->
+    <footer class="bg-gradient-to-r from-neutral-800 to-neutral-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Brand Section -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-white text-lg"></i>
+                        </div>
+                        <span class="text-2xl font-bold bg-gradient-to-r from-primary-400 to-secondary-400 bg-clip-text text-transparent">
+                            MentorMint
+                        </span>
+                    </div>
+                    <p class="text-neutral-300 mb-4 max-w-md">
+                        Empowering Nepal's learning community through expert mentorship, skill exchange, and AI-powered career guidance.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-neutral-700 hover:bg-primary-600 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fab fa-facebook-f text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-neutral-700 hover:bg-primary-600 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fab fa-twitter text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-neutral-700 hover:bg-primary-600 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fab fa-linkedin-in text-white"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4 text-white">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'course_list' %}" class="text-neutral-300 hover:text-primary-400 transition-colors">Courses</a></li>
+                        <li><a href="{% url 'mentor_index' %}" class="text-neutral-300 hover:text-primary-400 transition-colors">Find Mentors</a></li>
+                        <li><a href="{% url 'barter:list' %}" class="text-neutral-300 hover:text-primary-400 transition-colors">Skill Barter</a></li>
+                        <li><a href="{% url 'career_guidance' %}" class="text-neutral-300 hover:text-primary-400 transition-colors">Career AI</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Support -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4 text-white">Support</h3>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'about' %}" class="text-neutral-300 hover:text-primary-400 transition-colors">About Us</a></li>
+                        <li><a href="{% url 'contact' %}" class="text-neutral-300 hover:text-primary-400 transition-colors">Contact</a></li>
+                        <li><a href="#" class="text-neutral-300 hover:text-primary-400 transition-colors">Help Center</a></li>
+                        <li><a href="#" class="text-neutral-300 hover:text-primary-400 transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Bottom Bar -->
+            <div class="border-t border-neutral-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-neutral-400 text-sm">
+                    &copy; 2025 MentorMint. All rights reserved. Made with ❤️ in Nepal.
+                </p>
+                <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <span class="text-neutral-400 text-sm">Powered by AI & Community</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

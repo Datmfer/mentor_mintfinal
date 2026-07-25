@@ -1,0 +1,366 @@
+{% extends 'barter/base_barter.html' %}
+{% load static %}
+
+{% block page_title %}{{ offer.title }}{% endblock %}
+
+{% block barter_content %}
+<div class="bg-white shadow overflow-hidden sm:rounded-lg">
+    <!-- Header -->
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <div class="flex justify-between items-start">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">{{ offer.title }}</h1>
+                <div class="mt-1 flex items-center text-sm text-gray-500">
+                    <span>Posted by {{ offer.student.get_full_name|default:offer.student.username }}</span>
+                    <span class="mx-2">•</span>
+                    <span>{{ offer.created_at|timesince }} ago</span>
+                    <span class="mx-2">•</span>
+                    <span class="status-badge status-{{ offer.status|lower }}">
+                        {{ offer.get_status_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="px-4 py-5 sm:p-6">
+        <!-- Skills Exchange -->
+        <div class="mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Offering -->
+                <div class="bg-indigo-50 p-4 rounded-lg">
+                    <h3 class="text-lg font-medium text-indigo-800 mb-3">
+                        <i class="fas fa-hand-holding-heart mr-2"></i>Offering
+                    </h3>
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
+                            {{ offer.offered_skill }}
+                        </div>
+                        {% if offer.offered_skill_category %}
+                        <div class="text-sm text-indigo-600">
+                            <i class="fas fa-tag mr-1"></i> {{ offer.offered_skill_category.name }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Requesting -->
+                <div class="bg-purple-50 p-4 rounded-lg">
+                    <h3 class="text-lg font-medium text-purple-800 mb-3">
+                        <i class="fas fa-search mr-2"></i>Looking For
+                    </h3>
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+                            {{ offer.requested_skill }}
+                        </div>
+                        {% if offer.requested_skill_category %}
+                        <div class="text-sm text-purple-600">
+                            <i class="fas fa-tag mr-1"></i> {{ offer.requested_skill_category.name }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="prose max-w-none mb-8">
+            <h3 class="text-lg font-medium text-gray-900 mb-2">Description</h3>
+            <div class="text-gray-700">
+                {{ offer.description|linebreaks }}
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="bg-gray-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Details</h3>
+            <dl class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Time Commitment</dt>
+                    <dd class="mt-1 text-sm text-gray-900">
+                        {{ offer.estimated_hours }} hour{{ offer.estimated_hours|pluralize }}
+                        {% if offer.flexible_timing %}(Flexible){% endif %}
+                    </dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Status</dt>
+                    <dd class="mt-1">
+                        <span class="status-badge status-{{ offer.status|lower }}">
+                            {{ offer.get_status_display }}
+                        </span>
+                    </dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Created</dt>
+                    <dd class="mt-1 text-sm text-gray-900">
+                        {{ offer.created_at|date:"F j, Y" }}
+                    </dd>
+                </div>
+                {% if offer.completed_at %}
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Completed</dt>
+                    <dd class="mt-1 text-sm text-gray-900">
+                        {{ offer.completed_at|date:"F j, Y" }}
+                    </dd>
+                </div>
+                {% endif %}
+            </dl>
+        </div>
+
+        <!-- Tags -->
+        {% if offer.tags.all %}
+        <div class="mt-6">
+            <h3 class="text-sm font-medium text-gray-500 mb-2">Tags</h3>
+            <div class="flex flex-wrap gap-2">
+                {% for tag in offer.tags.all %}
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                    #{{ tag.name }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="px-4 py-4 sm:px-6 bg-gray-50 border-t border-gray-200">
+        <div class="flex flex-wrap gap-3">
+            {% if offer.student == request.user %}
+                {% if offer.status == 'open' %}
+                <a href="{% url 'barter:edit' offer.pk %}" 
+                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    <i class="fas fa-edit mr-2"></i> Edit Offer
+                </a>
+                <form method="post" action="{% url 'barter:update_status' pk=offer.pk status='closed' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-600 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                        <i class="fas fa-times-circle mr-2"></i> Close Offer
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if offer.status == 'pending' %}
+                <form method="post" action="{% url 'barter:update_status' pk=offer.pk status='in_progress' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        <i class="fas fa-check-circle mr-2"></i> Accept Offer
+                    </button>
+                </form>
+                <form method="post" action="{% url 'barter:update_status' pk=offer.pk status='open' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <i class="fas fa-times mr-2"></i> Reject Offer
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if offer.status == 'in_progress' %}
+                <form method="post" action="{% url 'barter:update_status' pk=offer.pk status='completed' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        <i class="fas fa-check-double mr-2"></i> Mark as Completed
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if offer.status == 'completed' and not offer.rating and offer.student != request.user %}
+                <button type="button" onclick="document.getElementById('rating-modal').classList.remove('hidden')" 
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
+                    <i class="fas fa-star mr-2"></i> Rate This Exchange
+                </button>
+                {% endif %}
+                
+            {% else %}
+                {% if offer.status == 'open' %}
+                <a href="{% url 'barter:send_message' pk=offer.pk %}" 
+                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    <i class="fas fa-handshake mr-2"></i> Make an Offer
+                </a>
+                {% endif %}
+                
+                {% if offer.status == 'in_progress' and request.user in offer.interested_users.all %}
+                <form method="post" action="{% url 'barter:update_status' pk=offer.pk status='completed' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        <i class="fas fa-check-double mr-2"></i> Mark as Completed
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if offer.status == 'completed' and not offer.rating and offer.student != request.user %}
+                <button type="button" onclick="document.getElementById('rating-modal').classList.remove('hidden')" 
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
+                    <i class="fas fa-star mr-2"></i> Rate This Exchange
+                </button>
+                {% endif %}
+            {% endif %}
+            
+            <a href="{% url 'barter:list' %}" 
+               class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <i class="fas fa-arrow-left mr-2"></i> Back to List
+            </a>
+            <a href="{% url 'barter:messages' offer.pk %}" 
+               class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <i class="far fa-comment-dots mr-2"></i> Send Message
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Messages Section -->
+<div class="mt-8">
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
+                <i class="fas fa-comments mr-2"></i>Messages
+            </h3>
+        </div>
+        
+        <div class="px-4 py-5 sm:p-6">
+            {% if offer.messages.all %}
+                {% for message in offer.messages.all %}
+                <div class="mb-4 p-4 rounded-md {% if message.sender == request.user %}bg-blue-50 border-l-4 border-blue-400{% else %}bg-gray-50 border-l-4 border-gray-400{% endif %}">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            {% if message.sender.profile_picture %}
+                            <img class="h-10 w-10 rounded-full" src="{{ message.sender.profile_picture.url }}" 
+                                 alt="{{ message.sender.username }}">
+                            {% else %}
+                            <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                <span class="text-indigo-600 font-medium">{{ message.sender.first_name|first|upper }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="ml-4">
+                            <div class="text-sm font-medium text-gray-900">
+                                {{ message.sender.get_full_name|default:message.sender.username }}
+                                <span class="text-xs text-gray-500">{{ message.created_at|timesince }} ago</span>
+                            </div>
+                            <div class="mt-1 text-sm text-gray-700">
+                                {{ message.message|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-gray-500 text-center py-4">No messages yet. Be the first to send a message!</p>
+            {% endif %}
+            
+            {% if offer.status != 'closed' %}
+            <div class="mt-6">
+                <a href="{% url 'barter:send_message' offer.pk %}" 
+                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    <i class="far fa-comment-dots mr-2"></i> Send a Message
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Rating Modal (hidden by default) -->
+<div id="rating-modal" class="hidden fixed z-10 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        
+        <div class="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+            <div>
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100">
+                    <i class="fas fa-star text-yellow-600"></i>
+                </div>
+                <div class="mt-3 text-center sm:mt-5">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                        Rate This Exchange
+                    </h3>
+                    <div class="mt-2">
+                        <p class="text-sm text-gray-500">
+                            How would you rate your experience with {{ offer.student.get_full_name|default:offer.student.username }}?
+                        </p>
+                        <div class="mt-4 flex justify-center">
+                            {% for i in "12345"|make_list %}
+                            <button type="button" class="text-2xl mx-1 focus:outline-none star-rating" 
+                                    data-rating="{{ forloop.counter }}">
+                                <i class="far fa-star text-yellow-400 hover:text-yellow-500" id="star-{{ forloop.counter }}"></i>
+                            </button>
+                            {% endfor %}
+                        </div>
+                        <form id="rating-form" method="post" action="{% url 'barter:rate' pk=offer.pk %}" class="mt-4">
+                            {% csrf_token %}
+                            <input type="hidden" name="rating" id="rating-value" value="">
+                            <div>
+                                <label for="comment" class="block text-sm font-medium text-gray-700">
+                                    Add a comment (optional)
+                                </label>
+                                <div class="mt-1">
+                                    <textarea id="comment" name="comment" rows="3" class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"></textarea>
+                                </div>
+                            </div>
+                            <div class="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
+                                <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:col-start-2 sm:text-sm">
+                                    Submit Rating
+                                </button>
+                                <button type="button" onclick="document.getElementById('rating-modal').classList.add('hidden')" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Rating functionality
+    function setRating(rating) {
+        // Update star display
+        for (let i = 1; i <= 5; i++) {
+            const star = document.getElementById('star-' + i);
+            if (star) {
+                if (i <= rating) {
+                    star.classList.remove('far');
+                    star.classList.add('fas');
+                } else {
+                    star.classList.remove('fas');
+                    star.classList.add('far');
+                }
+            }
+        }
+        // Set the hidden input value
+        const ratingInput = document.getElementById('rating-value');
+        if (ratingInput) {
+            ratingInput.value = rating;
+        }
+    }
+    
+    // Add event listeners to star rating buttons
+    document.querySelectorAll('.star-rating').forEach(button => {
+        button.addEventListener('click', function() {
+            const rating = parseInt(this.getAttribute('data-rating'));
+            setRating(rating);
+        });
+    });
+
+    // Auto-scroll to bottom of messages
+    const messagesContainer = document.querySelector('.space-y-4');
+    if (messagesContainer) {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    // Initialize tooltips if Bootstrap is available
+    if (typeof bootstrap !== 'undefined') {
+        const tooltipTriggers = document.querySelectorAll('[data-toggle="tooltip"]');
+        tooltipTriggers.forEach(trigger => {
+            new bootstrap.Tooltip(trigger);
+        });
+    }
+});
+</script>
+{% endblock %}

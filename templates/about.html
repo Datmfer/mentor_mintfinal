@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-beige-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Hero Section -->
+        <div class="text-center mb-16">
+            <h1 class="text-4xl font-bold text-beige-900 mb-6">About MentorMint</h1>
+            <p class="text-xl text-beige-700 max-w-3xl mx-auto">Empowering learners through personalized mentorship and quality education</p>
+        </div>
+
+        <!-- Mission Section -->
+        <div class="bg-white rounded-xl shadow-md p-8 mb-12">
+            <h2 class="text-2xl font-bold text-beige-800 mb-6">Our Mission</h2>
+            <p class="text-beige-700 mb-6">At MentorMint, we believe that everyone deserves access to quality education and personalized guidance. Our platform connects passionate learners with experienced mentors to create meaningful learning experiences.</p>
+            <p class="text-beige-700">We're committed to breaking down barriers to education and helping individuals achieve their full potential through mentorship, community, and accessible learning resources.</p>
+        </div>
+
+        <!-- Values Section -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold text-beige-800 mb-8 text-center">Our Values</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Value 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-beige-100 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-beige-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-beige-900 mb-2">Excellence</h3>
+                    <p class="text-beige-700">We strive for the highest standards in education and mentorship, ensuring quality learning experiences for all.</p>
+                </div>
+                
+                <!-- Value 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-beige-100 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-beige-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-beige-900 mb-2">Community</h3>
+                    <p class="text-beige-700">We foster a supportive learning community where everyone can grow and succeed together.</p>
+                </div>
+                
+                <!-- Value 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-beige-100 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-beige-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-beige-900 mb-2">Innovation</h3>
+                    <p class="text-beige-700">We embrace new ideas and technologies to enhance the learning and mentoring experience.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold text-beige-800 mb-8 text-center">Meet Our Team</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Team Member 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+                    <div class="w-32 h-32 bg-beige-200 rounded-full mx-auto mb-4 overflow-hidden">
+                        <div class="w-full h-full bg-beige-300 flex items-center justify-center text-4xl font-bold text-beige-600">JD</div>
+                    </div>
+                    <h3 class="text-xl font-semibold text-beige-900">John Doe</h3>
+                    <p class="text-beige-600 mb-2">Founder & CEO</p>
+                    <p class="text-beige-700 text-sm">Education technology enthusiast with a passion for making learning accessible to all.</p>
+                </div>
+                
+                <!-- Team Member 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+                    <div class="w-32 h-32 bg-beige-200 rounded-full mx-auto mb-4 overflow-hidden">
+                        <div class="w-full h-full bg-beige-300 flex items-center justify-center text-4xl font-bold text-beige-600">AS</div>
+                    </div>
+                    <h3 class="text-xl font-semibold text-beige-900">Alice Smith</h3>
+                    <p class="text-beige-600 mb-2">Head of Mentorship</p>
+                    <p class="text-beige-700 text-sm">Dedicated to creating meaningful mentor-mentee relationships that drive success.</p>
+                </div>
+                
+                <!-- Team Member 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+                    <div class="w-32 h-32 bg-beige-200 rounded-full mx-auto mb-4 overflow-hidden">
+                        <div class="w-full h-full bg-beige-300 flex items-center justify-center text-4xl font-bold text-beige-600">RJ</div>
+                    </div>
+                    <h3 class="text-xl font-semibold text-beige-900">Robert Johnson</h3>
+                    <p class="text-beige-600 mb-2">Lead Developer</p>
+                    <p class="text-beige-700 text-sm">Tech enthusiast building the platform that powers our learning community.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="bg-beige-100 rounded-xl p-8 text-center">
+            <h2 class="text-2xl font-bold text-beige-900 mb-4">Join Our Community</h2>
+            <p class="text-beige-700 mb-6 max-w-2xl mx-auto">Whether you're looking to learn new skills or share your knowledge, we'd love to have you as part of our growing community.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="{% url 'signup' %}" class="inline-flex justify-center py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-beige-600 hover:bg-beige-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-beige-500">
+                    Sign Up Now
+                </a>
+                <a href="{% url 'course_list' %}" class="inline-flex justify-center py-2 px-6 border border-beige-300 rounded-md shadow-sm text-sm font-medium text-beige-700 bg-white hover:bg-beige-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-beige-500">
+                    Browse Courses
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

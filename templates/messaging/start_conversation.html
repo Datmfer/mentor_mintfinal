@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-sky-50 via-white to-green-50 py-8">
+    <div class="container mx-auto px-4 max-w-2xl">
+        <!-- Back Button -->
+        <div class="mb-6">
+            <a href="{% url 'inbox' %}" class="inline-flex items-center px-4 py-2 bg-white/80 backdrop-blur-sm text-primary-600 rounded-lg hover:bg-white/90 transition-all duration-300 shadow-sm border border-primary-100">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Messages
+            </a>
+        </div>
+
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-paper-plane text-white text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-neutral-800 mb-3">Start New Conversation</h1>
+            <p class="text-lg text-neutral-600">Connect with mentors and students on MentorMint</p>
+        </div>
+
+        <!-- New Message Form -->
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+            <div class="bg-gradient-to-r from-primary-500 to-secondary-500 p-6 text-white">
+                <h2 class="text-xl font-bold flex items-center">
+                    <i class="fas fa-envelope mr-3"></i>
+                    New Message
+                </h2>
+                <p class="text-primary-100 mt-1">Send a message request to start a conversation</p>
+            </div>
+
+            <div class="p-8">
+                <form method="post" id="messageForm">
+                    {% csrf_token %}
+                    
+                    <!-- Recipient Field -->
+                    <div class="mb-6">
+                        <label for="recipient" class="block text-lg font-semibold text-neutral-800 mb-3">
+                            <i class="fas fa-user text-primary-500 mr-2"></i>
+                            Send to
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                name="recipient" 
+                                id="recipient" 
+                                class="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-white/50 backdrop-blur-sm"
+                                placeholder="Enter username (e.g. john_doe)"
+                                value="{{ request.GET.to|default:'' }}"
+                                required
+                            >
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                                <i class="fas fa-at text-neutral-400"></i>
+                            </div>
+                        </div>
+                        <p class="text-sm text-neutral-500 mt-2">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Enter the exact username of the person you want to message
+                        </p>
+                    </div>
+
+                    <!-- Message Field -->
+                    <div class="mb-8">
+                        <label for="message" class="block text-lg font-semibold text-neutral-800 mb-3">
+                            <i class="fas fa-comment-alt text-primary-500 mr-2"></i>
+                            Your message
+                        </label>
+                        <div class="relative">
+                            <textarea 
+                                name="message" 
+                                id="message" 
+                                rows="6" 
+                                class="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 resize-none bg-white/50 backdrop-blur-sm"
+                                placeholder="Write your message here... Be friendly and introduce yourself!"
+                                maxlength="1000"
+                                required
+                            ></textarea>
+                            <div class="absolute bottom-3 right-3 text-sm text-neutral-400">
+                                <span id="charCount">0</span>/1000
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message Guidelines -->
+                    <div class="bg-gradient-to-r from-neutral-50 to-white rounded-xl p-6 mb-8 border border-neutral-100">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-3 flex items-center">
+                            <i class="fas fa-lightbulb text-accent-500 mr-2"></i>
+                            Message Guidelines
+                        </h3>
+                        <ul class="space-y-2 text-neutral-600">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-secondary-500 mr-2 mt-1 text-sm"></i>
+                                Be respectful and professional in your communication
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-secondary-500 mr-2 mt-1 text-sm"></i>
+                                Introduce yourself and explain why you're reaching out
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-secondary-500 mr-2 mt-1 text-sm"></i>
+                                Be specific about what you're looking for (mentorship, collaboration, etc.)
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-secondary-500 mr-2 mt-1 text-sm"></i>
+                                Remember that your message will be sent as a request first
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button 
+                            type="submit" 
+                            class="flex-1 bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:from-primary-600 hover:to-primary-700 transform hover:scale-105 transition-all duration-300 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                            id="sendButton"
+                            disabled
+                        >
+                            <i class="fas fa-paper-plane mr-2"></i>
+                            Send Message Request
+                        </button>
+                        <a 
+                            href="{% url 'inbox' %}" 
+                            class="flex-1 bg-neutral-100 text-neutral-700 px-8 py-4 rounded-xl font-semibold text-lg hover:bg-neutral-200 transition-all duration-300 text-center"
+                        >
+                            <i class="fas fa-times mr-2"></i>
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white/60 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+                <h3 class="font-semibold text-neutral-800 mb-2 flex items-center">
+                    <i class="fas fa-users text-primary-500 mr-2"></i>
+                    Find Mentors
+                </h3>
+                <p class="text-neutral-600 text-sm mb-3">Browse available mentors in your field of interest</p>
+                <a href="{% url 'mentor_index' %}" class="text-primary-600 hover:text-primary-700 text-sm font-medium">
+                    Browse Mentors →
+                </a>
+            </div>
+            
+            <div class="bg-white/60 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+                <h3 class="font-semibold text-neutral-800 mb-2 flex items-center">
+                    <i class="fas fa-handshake text-secondary-500 mr-2"></i>
+                    Barter Skills
+                </h3>
+                <p class="text-neutral-600 text-sm mb-3">Exchange skills with other students</p>
+                <a href="{% url 'barter:list' %}" class="text-secondary-600 hover:text-secondary-700 text-sm font-medium">
+                    View Barter Offers →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const recipientInput = document.getElementById('recipient');
+    const messageTextarea = document.getElementById('message');
+    const charCount = document.getElementById('charCount');
+    const sendButton = document.getElementById('sendButton');
+    
+    // Character count
+    messageTextarea.addEventListener('input', function() {
+        const count = this.value.length;
+        charCount.textContent = count;
+        
+        if (count > 800) {
+            charCount.classList.add('text-red-500');
+        } else if (count > 600) {
+            charCount.classList.add('text-accent-500');
+            charCount.classList.remove('text-red-500');
+        } else {
+            charCount.classList.remove('text-red-500', 'text-accent-500');
+        }
+        
+        checkFormValidity();
+    });
+    
+    // Check recipient field
+    recipientInput.addEventListener('input', function() {
+        checkFormValidity();
+    });
+    
+    function checkFormValidity() {
+        const hasRecipient = recipientInput.value.trim().length > 0;
+        const hasMessage = messageTextarea.value.trim().length > 0;
+        
+        if (hasRecipient && hasMessage) {
+            sendButton.disabled = false;
+            sendButton.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+            sendButton.disabled = true;
+            sendButton.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+    }
+    
+    // Auto-resize textarea
+    messageTextarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+    });
+    
+    // Initial form validation
+    checkFormValidity();
+    
+    // Focus on recipient field
+    recipientInput.focus();
+});
+</script>
+{% endblock %}

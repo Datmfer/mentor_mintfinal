@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses - MentorMint{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-beige-50 to-white">
+    <!-- Hero Section -->
+    <div class="bg-gradient-to-r from-beige-700 to-beige-600 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 animate-fade-in-up">
+                    Discover Your Next Course
+                </h1>
+                <p class="text-xl text-beige-100 mb-8 max-w-2xl mx-auto animate-fade-in-up animation-delay-200">
+                    Learn from Nepal's best experts in BIM, BIT, BHM, and more. Start your journey today.
+                </p>
+                
+                <!-- Search Bar -->
+                <div class="max-w-2xl mx-auto animate-fade-in-up animation-delay-400">
+                    <div class="relative">
+                        <input type="text" id="course-search" placeholder="Search courses, skills, or topics..." 
+                               class="w-full px-6 py-4 pl-12 text-beige-800 bg-white rounded-2xl shadow-lg focus:outline-none focus:ring-4 focus:ring-beige-300 transition-all duration-300">
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-beige-500"></i>
+                        <button class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-beige-700 hover:bg-beige-800 text-white px-6 py-2 rounded-xl transition-colors">
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Filters and Stats -->
+        <div class="flex flex-col lg:flex-row gap-8 mb-8">
+            <!-- Filters Sidebar -->
+            <div class="lg:w-1/4">
+                <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-6">
+                    <h3 class="text-lg font-semibold text-beige-800 mb-6 flex items-center">
+                        <i class="fas fa-filter mr-2 text-beige-600"></i>
+                        Filter Courses
+                    </h3>
+                    
+                    <!-- Category Filter -->
+                    <div class="mb-6">
+                        <h4 class="font-medium text-beige-700 mb-3">Category</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="checkbox" class="category-filter" value="all" checked>
+                                <span class="ml-3 text-beige-700">All Categories</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="checkbox" class="category-filter" value="bim">
+                                <span class="ml-3 text-beige-700">BIM</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="checkbox" class="category-filter" value="bit">
+                                <span class="ml-3 text-beige-700">BIT</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="checkbox" class="category-filter" value="bhm">
+                                <span class="ml-3 text-beige-700">BHM</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="checkbox" class="category-filter" value="programming">
+                                <span class="ml-3 text-beige-700">Programming</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="checkbox" class="category-filter" value="design">
+                                <span class="ml-3 text-beige-700">Design</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="mb-6">
+                        <h4 class="font-medium text-beige-700 mb-3">Price Range</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="radio" name="price" value="all" checked>
+                                <span class="ml-3 text-beige-700">All Prices</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="radio" name="price" value="free">
+                                <span class="ml-3 text-beige-700">Free</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="radio" name="price" value="under-20k">
+                                <span class="ml-3 text-beige-700">Under NPR 20,000</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="radio" name="price" value="20k-50k">
+                                <span class="ml-3 text-beige-700">NPR 20,000 - 50,000</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="radio" name="price" value="above-50k">
+                                <span class="ml-3 text-beige-700">Above NPR 50,000</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Duration Filter -->
+                    <div class="mb-6">
+                        <h4 class="font-medium text-beige-700 mb-3">Duration</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="checkbox" class="duration-filter" value="short">
+                                <span class="ml-3 text-beige-700">Short (1-3 months)</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="checkbox" class="duration-filter" value="medium">
+                                <span class="ml-3 text-beige-700">Medium (3-6 months)</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer hover:bg-beige-50 p-2 rounded-lg transition-colors">
+                                <input type="checkbox" class="duration-filter" value="long">
+                                <span class="ml-3 text-beige-700">Long (6+ months)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="w-full bg-beige-700 hover:bg-beige-800 text-white py-3 rounded-xl transition-colors">
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="lg:w-3/4">
+                <!-- Sort and View Options -->
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-8 bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center space-x-4 mb-4 sm:mb-0">
+                        <span class="text-beige-700 font-medium">Sort by:</span>
+                        <select class="border border-beige-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-beige-500 focus:border-transparent">
+                            <option>Most Popular</option>
+                            <option>Newest</option>
+                            <option>Price: Low to High</option>
+                            <option>Price: High to Low</option>
+                            <option>Duration</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <span class="text-beige-600 text-sm">View:</span>
+                        <button class="p-2 bg-beige-100 hover:bg-beige-200 rounded-lg transition-colors" id="grid-view">
+                            <i class="fas fa-th-large text-beige-700"></i>
+                        </button>
+                        <button class="p-2 hover:bg-beige-100 rounded-lg transition-colors" id="list-view">
+                            <i class="fas fa-list text-beige-700"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Course Grid -->
+                <div id="course-grid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+                    <!-- Course Card Template -->
+                    <div class="course-card bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 hover-lift overflow-hidden">
+                        <div class="relative">
+                            <div class="h-48 bg-gradient-to-br from-beige-200 to-beige-300 flex items-center justify-center">
+                                <i class="fas fa-graduation-cap text-4xl text-beige-600"></i>
+                            </div>
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                    Popular
+                                </span>
+                            </div>
+                            <div class="absolute bottom-4 left-4">
+                                <span class="bg-white/90 backdrop-blur-sm text-beige-800 px-3 py-1 rounded-full text-sm font-medium">
+                                    BIM
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold text-beige-800 mb-2 line-clamp-2">
+                                BIM - Bachelor in Information Management
+                            </h3>
+                            <p class="text-beige-600 text-sm mb-4 line-clamp-3">
+                                A comprehensive 4-year undergraduate program focusing on information systems, database management, and business applications.
+                            </p>
+                            
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center text-beige-600 text-sm">
+                                    <i class="fas fa-clock mr-2"></i>
+                                    <span>4 years</span>
+                                </div>
+                                <div class="flex items-center text-beige-600 text-sm">
+                                    <i class="fas fa-users mr-2"></i>
+                                    <span>1,234 students</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div class="text-2xl font-bold text-beige-800">
+                                    NPR 4,50,000
+                                </div>
+                                <button class="bg-beige-700 hover:bg-beige-800 text-white px-6 py-2 rounded-xl transition-colors">
+                                    Enroll Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- More course cards would be dynamically generated here -->
+                </div>
+
+                <!-- Load More Button -->
+                <div class="text-center mt-12">
+                    <button class="bg-beige-700 hover:bg-beige-800 text-white px-8 py-4 rounded-xl font-medium transition-all duration-300 hover:shadow-lg">
+                        <i class="fas fa-plus mr-2"></i>
+                        Load More Courses
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Search functionality
+    const searchInput = document.getElementById('course-search');
+    const courseCards = document.querySelectorAll('.course-card');
+    
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        courseCards.forEach(card => {
+            const title = card.querySelector('h3').textContent.toLowerCase();
+            const description = card.querySelector('p').textContent.toLowerCase();
+            
+            if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                card.style.display = 'block';
+                card.classList.add('animate-fade-in-up');
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+    
+    // View toggle
+    const gridView = document.getElementById('grid-view');
+    const listView = document.getElementById('list-view');
+    const courseGrid = document.getElementById('course-grid');
+    
+    gridView.addEventListener('click', function() {
+        courseGrid.className = 'grid md:grid-cols-2 xl:grid-cols-3 gap-8';
+        this.classList.add('bg-beige-100');
+        listView.classList.remove('bg-beige-100');
+    });
+    
+    listView.addEventListener('click', function() {
+        courseGrid.className = 'space-y-6';
+        this.classList.add('bg-beige-100');
+        gridView.classList.remove('bg-beige-100');
+    });
+    
+    // Filter functionality
+    const categoryFilters = document.querySelectorAll('.category-filter');
+    const durationFilters = document.querySelectorAll('.duration-filter');
+    
+    categoryFilters.forEach(filter => {
+        filter.addEventListener('change', applyFilters);
+    });
+    
+    durationFilters.forEach(filter => {
+        filter.addEventListener('change', applyFilters);
+    });
+    
+    function applyFilters() {
+        // Filter logic would be implemented here
+        console.log('Applying filters...');
+    }
+});
+</script>
+{% endblock %}

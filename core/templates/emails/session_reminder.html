@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Reminder: Upcoming Mentoring Session - {{ session.topic }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #4f46e5;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #4f46e5;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #6b7280;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Upcoming Mentoring Session</h1>
+    </div>
+    
+    <div class="content">
+        <p>Hello {{ recipient.first_name|default:recipient.username }},</p>
+        
+        <p>This is a friendly reminder about your upcoming mentoring session:</p>
+        
+        <h2>{{ session.topic }}</h2>
+        
+        <p><strong>With:</strong> {{ other_party.get_full_name|default:other_party.username }}</p>
+        <p><strong>When:</strong> {{ session.start_time|date:"F j, Y \a\t g:i A" }}</p>
+        <p><strong>Duration:</strong> {{ session.end_time|timeuntil:session.start_time }}</p>
+        
+        {% if session.description %}
+        <p><strong>Description:</strong></p>
+        <p>{{ session.description|linebreaksbr }}</p>
+        {% endif %}
+        
+        {% if is_expert %}
+        <p>This session is with {{ other_party.get_full_name|default:other_party.username }}. 
+        Please be prepared to provide guidance on the topic.</p>
+        {% else %}
+        <p>This is a great opportunity to get expert advice on your topic. 
+        Please come prepared with any questions or materials you'd like to discuss.</p>
+        {% endif %}
+        
+        <p>
+            <a href="{{ protocol }}://{{ domain }}{% url 'session_detail' session.id %}" class="button">
+                View Session Details
+            </a>
+        </p>
+        
+        <p>If you need to reschedule or cancel this session, please do so as soon as possible.</p>
+        
+        <p>Best regards,<br>The {{ site_name }} Team</p>
+    </div>
+    
+    <div class="footer">
+        <p>You're receiving this email because you have an upcoming mentoring session on {{ site_name }}.</p>
+        <p>© {% now "Y" %} {{ site_name }}. All rights reserved.</p>
+    </div>
+</body>
+</html>

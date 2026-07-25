@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-sky-50 via-white to-green-50 py-8">
+    <div class="container mx-auto px-4 max-w-4xl">
+        <!-- Back Button -->
+        <div class="mb-6">
+            <a href="{% url 'course_detail' course.id %}" class="inline-flex items-center px-4 py-2 bg-white/80 backdrop-blur-sm text-primary-600 rounded-lg hover:bg-white/90 transition-all duration-300 shadow-sm border border-primary-100">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Course
+            </a>
+        </div>
+
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-neutral-800 mb-3">Share Your Experience</h1>
+            <p class="text-xl text-neutral-600">Write a review for <span class="text-primary-600 font-semibold">{{ course.name }}</span></p>
+        </div>
+
+        <!-- Review Form -->
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+            <!-- Course Info Header -->
+            <div class="bg-gradient-to-r from-primary-500 to-secondary-500 p-6 text-white">
+                <div class="flex items-center">
+                    <div class="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-graduation-cap text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold">{{ course.name }}</h2>
+                        <p class="text-primary-100">{{ course.description|truncatewords:15 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="p-8">
+                <form method="post" id="reviewForm">
+                    {% csrf_token %}
+                    
+                    <!-- Rating Section -->
+                    <div class="mb-8">
+                        <label class="block text-lg font-semibold text-neutral-800 mb-4">
+                            <i class="fas fa-star text-accent-500 mr-2"></i>
+                            How would you rate this course?
+                        </label>
+                        <div class="flex items-center space-x-2 mb-4">
+                            <div class="star-rating flex space-x-1" data-rating="0">
+                                {% for i in "12345" %}
+                                    <button type="button" class="star text-4xl text-neutral-300 hover:text-accent-500 transition-colors focus:outline-none" data-value="{{ i }}">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                {% endfor %}
+                            </div>
+                            <span class="ml-4 text-lg font-medium text-neutral-600" id="ratingText">Click to rate</span>
+                        </div>
+                        <input type="hidden" name="rating" id="ratingInput" value="">
+                        {% if form.rating.errors %}
+                            <div class="text-red-500 text-sm mt-1">
+                                {% for error in form.rating.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Comment Section -->
+                    <div class="mb-8">
+                        <label for="id_comment" class="block text-lg font-semibold text-neutral-800 mb-4">
+                            <i class="fas fa-comment-alt text-primary-500 mr-2"></i>
+                            Share your detailed experience
+                        </label>
+                        <div class="relative">
+                            <textarea 
+                                name="comment" 
+                                id="id_comment" 
+                                rows="6" 
+                                class="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 resize-none bg-white/50 backdrop-blur-sm"
+                                placeholder="Tell other students about your experience with this course. What did you like? What could be improved? How was the content quality and instructor support?"
+                                maxlength="1000"
+                            >{{ form.comment.value|default:'' }}</textarea>
+                            <div class="absolute bottom-3 right-3 text-sm text-neutral-400">
+                                <span id="charCount">0</span>/1000
+                            </div>
+                        </div>
+                        {% if form.comment.errors %}
+                            <div class="text-red-500 text-sm mt-2">
+                                {% for error in form.comment.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Guidelines -->
+                    <div class="bg-gradient-to-r from-neutral-50 to-white rounded-xl p-6 mb-8 border border-neutral-100">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-3 flex items-center">
+                            <i class="fas fa-lightbulb text-accent-500 mr-2"></i>
+                            Review Guidelines
+                        </h3>
+                        <ul class="space-y-2 text-neutral-600">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-secondary-500 mr-2 mt-1 text-sm"></i>
+                                Be honest and constructive in your feedback
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-secondary-500 mr-2 mt-1 text-sm"></i>
+                                Focus on course content, teaching quality, and learning outcomes
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-secondary-500 mr-2 mt-1 text-sm"></i>
+                                Help future students make informed decisions
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-secondary-500 mr-2 mt-1 text-sm"></i>
+                                Keep your review respectful and professional
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button 
+                            type="submit" 
+                            class="flex-1 bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:from-primary-600 hover:to-primary-700 transform hover:scale-105 transition-all duration-300 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                            id="submitBtn"
+                            disabled
+                        >
+                            <i class="fas fa-paper-plane mr-2"></i>
+                            Submit Review
+                        </button>
+                        <a 
+                            href="{% url 'course_detail' course.id %}" 
+                            class="flex-1 bg-neutral-100 text-neutral-700 px-8 py-4 rounded-xl font-semibold text-lg hover:bg-neutral-200 transition-all duration-300 text-center"
+                        >
+                            <i class="fas fa-times mr-2"></i>
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="mt-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-8" id="previewSection" style="display: none;">
+            <h3 class="text-xl font-bold text-neutral-800 mb-4 flex items-center">
+                <i class="fas fa-eye text-primary-500 mr-2"></i>
+                Preview Your Review
+            </h3>
+            <div class="bg-gradient-to-r from-neutral-50 to-white rounded-xl p-6 border border-neutral-100" id="reviewPreview">
+                <!-- Preview content will be inserted here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const stars = document.querySelectorAll('.star');
+    const ratingInput = document.getElementById('ratingInput');
+    const ratingText = document.getElementById('ratingText');
+    const commentTextarea = document.getElementById('id_comment');
+    const charCount = document.getElementById('charCount');
+    const submitBtn = document.getElementById('submitBtn');
+    const previewSection = document.getElementById('previewSection');
+    const reviewPreview = document.getElementById('reviewPreview');
+    
+    let currentRating = 0;
+    
+    const ratingLabels = {
+        1: 'Poor - Needs significant improvement',
+        2: 'Fair - Below expectations',
+        3: 'Good - Meets expectations',
+        4: 'Very Good - Exceeds expectations',
+        5: 'Excellent - Outstanding course!'
+    };
+    
+    // Star rating functionality
+    stars.forEach((star, index) => {
+        star.addEventListener('click', function() {
+            currentRating = index + 1;
+            ratingInput.value = currentRating;
+            ratingText.textContent = ratingLabels[currentRating];
+            updateStars();
+            checkFormValidity();
+            updatePreview();
+        });
+        
+        star.addEventListener('mouseenter', function() {
+            highlightStars(index + 1);
+        });
+    });
+    
+    document.querySelector('.star-rating').addEventListener('mouseleave', function() {
+        updateStars();
+    });
+    
+    function highlightStars(rating) {
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.remove('text-neutral-300');
+                star.classList.add('text-accent-500');
+            } else {
+                star.classList.remove('text-accent-500');
+                star.classList.add('text-neutral-300');
+            }
+        });
+    }
+    
+    function updateStars() {
+        highlightStars(currentRating);
+    }
+    
+    // Character count
+    commentTextarea.addEventListener('input', function() {
+        const count = this.value.length;
+        charCount.textContent = count;
+        
+        if (count > 900) {
+            charCount.classList.add('text-red-500');
+        } else if (count > 700) {
+            charCount.classList.add('text-accent-500');
+            charCount.classList.remove('text-red-500');
+        } else {
+            charCount.classList.remove('text-red-500', 'text-accent-500');
+        }
+        
+        checkFormValidity();
+        updatePreview();
+    });
+    
+    function checkFormValidity() {
+        const hasRating = currentRating > 0;
+        const hasComment = commentTextarea.value.trim().length > 0;
+        
+        if (hasRating && hasComment) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+    }
+    
+    function updatePreview() {
+        if (currentRating > 0 || commentTextarea.value.trim().length > 0) {
+            previewSection.style.display = 'block';
+            
+            const starsHtml = Array.from({length: 5}, (_, i) => {
+                const filled = i < currentRating;
+                return `<i class="fas fa-star text-sm ${filled ? 'text-accent-500' : 'text-neutral-300'}"></i>`;
+            }).join('');
+            
+            reviewPreview.innerHTML = `
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                        {{ user.username|first|upper }}
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-neutral-800">{{ user.username }}</h4>
+                        <div class="flex items-center">
+                            ${starsHtml}
+                            <span class="ml-2 text-sm text-neutral-500">${currentRating}/5</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-neutral-700 leading-relaxed">${commentTextarea.value || 'Your review comment will appear here...'}</p>
+            `;
+        } else {
+            previewSection.style.display = 'none';
+        }
+    }
+    
+    // Initial character count
+    charCount.textContent = commentTextarea.value.length;
+    checkFormValidity();
+});
+</script>
+{% endblock %}

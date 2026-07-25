@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-neutral-50 to-primary-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-white to-primary-50 p-6 rounded-2xl shadow-lg mb-8 border border-primary-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-2">
+                        Analytics Dashboard
+                    </h1>
+                    <p class="text-neutral-600">Platform statistics and insights</p>
+                </div>
+                <a href="{% url 'admin_dashboard' %}" class="px-4 py-3 bg-neutral-100 hover:bg-neutral-200 rounded-xl text-neutral-700 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- User Statistics -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-neutral-900 mb-6">User Statistics</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Total Users</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ user_stats.total_users }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-users text-primary-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Students</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ user_stats.students }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-secondary-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-secondary-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Experts</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ user_stats.experts }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-accent-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-chalkboard-teacher text-accent-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Admins</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ user_stats.admins }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-user-shield text-purple-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Statistics -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-neutral-900 mb-6">Course Statistics</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Total Courses</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ course_stats.total_courses }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-book text-primary-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Active Courses</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ course_stats.active_courses }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-secondary-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-play-circle text-secondary-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Total Enrollments</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ course_stats.total_enrollments }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-accent-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-user-graduate text-accent-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barter Statistics -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-neutral-900 mb-6">Barter System Statistics</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Total Offers</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ barter_stats.total_offers }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-handshake text-primary-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Open Offers</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ barter_stats.open_offers }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-secondary-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-unlock text-secondary-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Matched Offers</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ barter_stats.matched_offers }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-accent-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-check-circle text-accent-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-neutral-500 text-sm font-medium">Closed Offers</p>
+                            <h3 class="text-3xl font-bold text-neutral-900">{{ barter_stats.closed_offers }}</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-neutral-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-lock text-neutral-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-2xl shadow-lg p-8">
+            <h2 class="text-2xl font-bold text-neutral-900 mb-6">Quick Actions</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <a href="{% url 'admin_user_list' %}" class="p-4 bg-primary-50 hover:bg-primary-100 rounded-xl transition-colors text-center">
+                    <i class="fas fa-users text-primary-600 text-2xl mb-2"></i>
+                    <p class="font-medium text-primary-800">Manage Users</p>
+                </a>
+                <a href="{% url 'admin_course_list' %}" class="p-4 bg-secondary-50 hover:bg-secondary-100 rounded-xl transition-colors text-center">
+                    <i class="fas fa-book text-secondary-600 text-2xl mb-2"></i>
+                    <p class="font-medium text-secondary-800">Manage Courses</p>
+                </a>
+                <a href="{% url 'admin_barter_list' %}" class="p-4 bg-accent-50 hover:bg-accent-100 rounded-xl transition-colors text-center">
+                    <i class="fas fa-handshake text-accent-600 text-2xl mb-2"></i>
+                    <p class="font-medium text-accent-800">Manage Barters</p>
+                </a>
+                <a href="{% url 'admin_models' %}" class="p-4 bg-purple-50 hover:bg-purple-100 rounded-xl transition-colors text-center">
+                    <i class="fas fa-database text-purple-600 text-2xl mb-2"></i>
+                    <p class="font-medium text-purple-800">All Models</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

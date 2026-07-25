@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-sky-50 via-white to-green-50">
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <!-- Header -->
+        <div class="mb-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-neutral-800">Messages</h1>
+                    <p class="text-neutral-600 mt-1">Connect with mentors and students</p>
+                </div>
+                <a href="{% url 'start_conversation' %}" 
+                   class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl font-medium hover:from-primary-600 hover:to-primary-700 transition-all duration-300 shadow-lg">
+                    <i class="fas fa-plus mr-2"></i>
+                    New Message
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-200px)]">
+            <!-- Conversations Sidebar -->
+            <div class="lg:col-span-4 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+                <!-- Tabs -->
+                <div class="border-b border-neutral-200">
+                    <nav class="flex">
+                        <button onclick="showTab('conversations')" 
+                                class="tab-btn flex-1 px-4 py-3 text-sm font-medium text-center border-b-2 border-primary-500 text-primary-600 bg-primary-50" 
+                                id="conversations-tab">
+                            <i class="fas fa-comments mr-2"></i>
+                            Chats ({{ total_conversations }})
+                        </button>
+                        <button onclick="showTab('requests')" 
+                                class="tab-btn flex-1 px-4 py-3 text-sm font-medium text-center border-b-2 border-transparent text-neutral-500 hover:text-neutral-700" 
+                                id="requests-tab">
+                            <i class="fas fa-inbox mr-2"></i>
+                            Requests ({{ pending_count }})
+                            {% if pending_count > 0 %}
+                                <span class="ml-1 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    {{ pending_count }}
+                                </span>
+                            {% endif %}
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Conversations List -->
+                <div id="conversations-content" class="tab-content overflow-y-auto h-full">
+                    {% if conversations %}
+                        {% for conversation in conversations %}
+                            {% with other_user=conversation.get_other_participant:request.user latest_message=conversation.get_latest_message %}
+                            <div class="conversation-item border-b border-neutral-100 p-4 hover:bg-neutral-50 cursor-pointer transition-colors"
+                                 onclick="window.location.href='{% url 'conversation_detail' conversation.id %}'">
+                                <div class="flex items-center">
+                                    <!-- Avatar -->
+                                    <div class="relative">
+                                        {% if other_user.profile_picture %}
+                                            <img src="{{ other_user.profile_picture.url }}" 
+                                                 alt="{{ other_user.username }}" 
+                                                 class="w-12 h-12 rounded-full object-cover">
+                                        {% else %}
+                                            <div class="w-12 h-12 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center text-white font-bold">
+                                                {{ other_user.username|first|upper }}
+                                            </div>
+                                        {% endif %}
+                                        <!-- Online indicator -->
+                                        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 border-white rounded-full"></div>
+                                    </div>
+                                    
+                                    <!-- Message Info -->
+                                    <div class="ml-3 flex-1 min-w-0">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-sm font-semibold text-neutral-900 truncate">
+                                                {{ other_user.get_full_name|default:other_user.username }}
+                                            </h3>
+                                            {% if latest_message %}
+                                                <span class="text-xs text-neutral-500">
+                                                    {{ latest_message.sent_at|timesince }} ago
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex items-center justify-between mt-1">
+                                            {% if latest_message %}
+                                                <p class="text-sm text-neutral-600 truncate">
+                                                    {% if latest_message.sender == request.user %}
+                                                        <span class="text-neutral-500">You: </span>
+                                                    {% endif %}
+                                                    {{ latest_message.body|truncatewords:8 }}
+                                                </p>
+                                                {% if not latest_message.is_read and latest_message.sender != request.user %}
+                                                    <div class="w-2 h-2 bg-primary-500 rounded-full"></div>
+                                                {% endif %}
+                                            {% else %}
+                                                <p class="text-sm text-neutral-500 italic">No messages yet</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endwith %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-8 text-center">
+                            <div class="w-16 h-16 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-comments text-neutral-400 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-neutral-600 mb-2">No conversations yet</h3>
+                            <p class="text-neutral-500 mb-4">Start a conversation with mentors or students</p>
+                            <a href="{% url 'start_conversation' %}" 
+                               class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                                <i class="fas fa-plus mr-2"></i>
+                                Start Conversation
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Message Requests -->
+                <div id="requests-content" class="tab-content overflow-y-auto h-full hidden">
+                    {% if pending_requests %}
+                        {% for conversation in pending_requests %}
+                            {% with requester=conversation.requester latest_message=conversation.get_latest_message %}
+                            <div class="request-item border-b border-neutral-100 p-4">
+                                <div class="flex items-start">
+                                    <!-- Avatar -->
+                                    {% if requester.profile_picture %}
+                                        <img src="{{ requester.profile_picture.url }}" 
+                                             alt="{{ requester.username }}" 
+                                             class="w-10 h-10 rounded-full object-cover">
+                                    {% else %}
+                                        <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                            {{ requester.username|first|upper }}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <!-- Request Info -->
+                                    <div class="ml-3 flex-1">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <h3 class="text-sm font-semibold text-neutral-900">
+                                                {{ requester.get_full_name|default:requester.username }}
+                                            </h3>
+                                            <span class="text-xs text-neutral-500">
+                                                {{ conversation.created_at|timesince }} ago
+                                            </span>
+                                        </div>
+                                        
+                                        {% if latest_message %}
+                                            <p class="text-sm text-neutral-600 mb-3">
+                                                {{ latest_message.body|truncatewords:15 }}
+                                            </p>
+                                        {% endif %}
+                                        
+                                        <!-- Action Buttons -->
+                                        <div class="flex space-x-2">
+                                            <form method="post" action="{% url 'accept_conversation' conversation.id %}" class="inline">
+                                                {% csrf_token %}
+                                                <button type="submit" 
+                                                        class="px-3 py-1.5 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-700 transition-colors">
+                                                    Accept
+                                                </button>
+                                            </form>
+                                            <form method="post" action="{% url 'decline_conversation' conversation.id %}" class="inline">
+                                                {% csrf_token %}
+                                                <button type="submit" 
+                                                        class="px-3 py-1.5 bg-neutral-200 text-neutral-700 text-sm rounded-lg hover:bg-neutral-300 transition-colors">
+                                                    Decline
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endwith %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-8 text-center">
+                            <div class="w-16 h-16 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-inbox text-neutral-400 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-neutral-600 mb-2">No message requests</h3>
+                            <p class="text-neutral-500">When someone sends you a message request, it will appear here</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Welcome Screen -->
+            <div class="lg:col-span-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 flex items-center justify-center">
+                <div class="text-center p-8">
+                    <div class="w-24 h-24 bg-gradient-to-br from-primary-100 to-secondary-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-comments text-primary-600 text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-neutral-800 mb-3">Welcome to MentorMint Messenger</h2>
+                    <p class="text-neutral-600 mb-6 max-w-md">
+                        Select a conversation from the sidebar to start chatting, or create a new conversation to connect with mentors and students.
+                    </p>
+                    <a href="{% url 'start_conversation' %}" 
+                       class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl font-medium hover:from-primary-600 hover:to-primary-700 transition-all duration-300 shadow-lg">
+                        <i class="fas fa-plus mr-2"></i>
+                        Start New Conversation
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.add('hidden');
+    });
+    
+    // Remove active class from all tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-primary-500', 'text-primary-600', 'bg-primary-50');
+        btn.classList.add('border-transparent', 'text-neutral-500');
+    });
+    
+    // Show selected tab content
+    document.getElementById(tabName + '-content').classList.remove('hidden');
+    
+    // Add active class to selected tab
+    const activeTab = document.getElementById(tabName + '-tab');
+    activeTab.classList.add('border-primary-500', 'text-primary-600', 'bg-primary-50');
+    activeTab.classList.remove('border-transparent', 'text-neutral-500');
+}
+
+// Auto-refresh conversations every 30 seconds
+setInterval(() => {
+    // Only refresh if we're still on the messenger page
+    if (window.location.pathname.includes('inbox') || window.location.pathname.includes('messenger')) {
+        window.location.reload();
+    }
+}, 30000);
+</script>
+{% endblock %}

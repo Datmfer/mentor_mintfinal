@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Notifications</h1>
+<div class="space-y-4">
+    {% for notification in notifications %}
+    <div class="bg-white p-4 rounded-lg shadow-md">
+        <p>{{ notification.message }}</p>
+        <p class="text-sm text-gray-600">{{ notification.created_at|date:"F d, Y, P" }}</p>
+    </div>
+    {% empty %}
+    <p>You have no new notifications.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+<div class="barter-card bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+    <!-- Header with User Info -->
+    <div class="p-4 border-b border-gray-100">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                {% if offer.student.profile_picture %}
+                <img class="h-10 w-10 rounded-full object-cover" src="{{ offer.student.profile_picture.url }}" alt="{{ offer.student.username }}">
+                {% else %}
+                <div class="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center">
+                    <span class="text-indigo-600 font-medium">{{ offer.student.first_name|first|upper }}</span>
+                </div>
+                {% endif %}
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-gray-900">{{ offer.student.get_full_name|default:offer.student.username }}</h3>
+                    <p class="text-xs text-gray-500">@{{ offer.student.username }}</p>
+                </div>
+            </div>
+            <span class="status-badge status-{{ offer.status|lower }} px-2.5 py-0.5 text-xs">
+                {{ offer.get_status_display }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Offer Content -->
+    <div class="p-4">
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ offer.title }}</h3>
+        
+        {% if offer.description %}
+        <p class="text-sm text-gray-600 mb-4 line-clamp-3">
+            {{ offer.description }}
+        </p>
+        {% endif %}
+        
+        <!-- Skills Exchange -->
+        <div class="space-y-3">
+            <!-- Offering -->
+            <div>
+                <div class="text-xs font-medium text-indigo-700 mb-1">
+                    <i class="fas fa-hand-holding-heart mr-1"></i> Offering
+                </div>
+                <div class="flex flex-wrap gap-1">
+                    <span class="skill-tag">
+                        {{ offer.offered_skill }}
+                        {% if offer.offered_skill_category %}
+                        <span class="ml-1 text-indigo-400">•</span>
+                        <span class="ml-1">{{ offer.offered_skill_category.name }}</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Requesting -->
+            <div>
+                <div class="text-xs font-medium text-purple-700 mb-1">
+                    <i class="fas fa-search mr-1"></i> Looking For
+                </div>
+                <div class="flex flex-wrap gap-1">
+                    <span class="skill-tag">
+                        {{ offer.requested_skill }}
+                        {% if offer.requested_skill_category %}
+                        <span class="ml-1 text-purple-400">•</span>
+                        <span class="ml-1">{{ offer.requested_skill_category.name }}</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Tags -->
+            {% if offer.tags.all %}
+            <div class="pt-2 border-t border-gray-100">
+                <div class="flex flex-wrap gap-1">
+                    {% for tag in offer.tags.all %}
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                        #{{ tag.name }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Time Commitment -->
+            {% if offer.estimated_hours %}
+            <div class="flex items-center text-xs text-gray-500">
+                <i class="far fa-clock mr-1"></i>
+                <span>{{ offer.estimated_hours }} hour{{ offer.estimated_hours|pluralize }}</span>
+                {% if offer.flexible_timing %}
+                <span class="ml-2 px-1.5 py-0.5 text-xs bg-yellow-100 text-yellow-800 rounded-full">Flexible</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Footer with Action Buttons -->
+    <div class="bg-gray-50 px-4 py-3 border-t border-gray-100">
+        <div class="flex justify-between items-center">
+            <span class="text-xs text-gray-500">
+                {{ offer.created_at|timesince }} ago
+            </span>
+            
+            <div class="flex space-x-2">
+                {% if offer.student == request.user %}
+                    <!-- Owner Actions -->
+                    {% if offer.status == 'open' %}
+                    <a href="{% url 'barter:edit' offer.pk %}" 
+                       class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-primary-700 bg-primary-100 hover:bg-primary-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                        <i class="fas fa-edit mr-1"></i> Edit
+                    </a>
+                    <button onclick="confirmDelete('{{ offer.pk }}', '{{ offer.title|escapejs }}')" 
+                            class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors">
+                        <i class="fas fa-trash mr-1"></i> Delete
+                    </button>
+                    <form action="{% url 'barter:update_status' pk=offer.pk status='closed' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" 
+                                class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-neutral-700 bg-neutral-100 hover:bg-neutral-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-neutral-500 transition-colors">
+                            <i class="fas fa-times mr-1"></i> Close
+                        </button>
+                    </form>
+                    {% elif offer.status == 'in_progress' %}
+                    <form action="{% url 'barter:update_status' pk=offer.pk status='completed' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" 
+                                class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                            <i class="fas fa-check mr-1"></i> Complete
+                        </button>
+                    </form>
+                    {% endif %}
+                {% else %}
+                    <!-- Non-owner Actions -->
+                    {% if offer.status == 'open' %}
+                    <a href="{% url 'barter:detail' offer.pk %}" 
+                       class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <i class="fas fa-handshake mr-1"></i> Make Offer
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'barter:messages' offer.pk %}" 
+                       class="inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <i class="far fa-comment-dots mr-1"></i> Message
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
